@@ -7,6 +7,7 @@ technologies: []
 languages: [C++]
 skills: [3D maths]
 description: "A Z-buffer rasteriser with back-face culling, linear attribute interpolation and Lambertian lighting."
+images: [{name: "CPU_Rasterizer"}]
 ---
 
 ## Overview

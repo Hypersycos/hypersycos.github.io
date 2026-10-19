@@ -8,6 +8,7 @@ technologies: [Qt]
 languages: [C++]
 skills: [2D Physics]
 description: "A basic A-Level mechanics simulator, demonstrating the forces applied by friction and gravity in customisable 2D projects."
+images: [{name: "Model_Maker"}]
 ---
 
 ## Overview

@@ -8,6 +8,7 @@ technologies: []
 languages: [C++]
 skills: []
 description: "Survive a ramping onslaught for 2 minutes by collecting power-ups that heal you and empower your attacks. Get more points by killing enemies!"
+images: [{name: "Vampire_Survivors-like"}]
 ---
 ## Overview
 

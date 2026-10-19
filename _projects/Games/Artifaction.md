@@ -8,6 +8,7 @@ technologies: [Unity, Mirror, Vivox, Steam Audio]
 languages: [C#]
 skills: [Networking, Procedural Generation]
 description: "WIP social deduction game that avoids player elimination."
+images: [{name: "Artifaction"}]
 ---
 
 ## Overview

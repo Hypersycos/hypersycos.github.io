@@ -2,7 +2,6 @@
 layout: project
 title: Arkshot Mods
 date: 2023-03-10
-external_preview: 
 links: {GitHub: "https://github.com/Hypersycos?tab=repositories&q=Arkshot"}
 technologies: [Unity, Harmony, BepinEx]
 languages: [C#, .NET CIL]

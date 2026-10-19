@@ -9,7 +9,8 @@ layout: default
     <span class="post-date">{{ page.date | date_to_string | split: " " | slice: 1, 2 | join: " " }}</span>
     {% endif %}
 
-    {% assign img_path = "/public/images/projects/" | append: title | append: "/" | relative_url %}
+    {% assign filename = page.path | split: '/' | last | split: '.' | first %}
+    {% assign img_path = "/public/images/projects/" | append: filename | append: "/" | relative_url %}
 
     <div class="project-links">
         {% for link in page.links %}
@@ -22,10 +23,10 @@ layout: default
         {% endfor %}
     </div>
     
-    {% assign ordered_images = page.images | where_exp:"file", "file.order" | sort: "order" %}
-    {% assign unordered_images = page.images | where_exp: "file", "file.order == blank" %}
+    {% assign ordered_images = page.images | where_exp:"file", "file.order != nil" | sort: "order" %}
+    {% assign unordered_images = page.images | where_exp: "file", "file.order == nil" %}
     {% assign images = ordered_images | concat: unordered_images %}
-    {% assign image_count = images | size %}
+    {% assign image_count = images.size %}
 
     {% if image_count > 0 %}
     <div id="outer-images" class="project-images" onclick="null">
@@ -123,16 +124,21 @@ layout: default
             inner.onclick = null;
         }
         isFullscreen = !isFullscreen;
+        updateCropUI();
         event.stopPropagation();
     }
 
-    function next(event)
+    function deselect()
     {
-        images[index].className = "exit-left-slider-img";
+        images[index].className = "exit-right-slider-img";
         dots[index-1].classList.remove("active-dot");
-        index++;
-        if (index >= images.length)
-            index = 1;
+        images[index].removeEventListener('mousemove', trackPanning);
+        images[index].removeEventListener('mouseleave', centrePan);
+        centrePan();
+    }
+
+    function select()
+    {
         images[index].className = "active-slider-img";
         dots[index-1].classList.add("active-dot");
 
@@ -141,25 +147,105 @@ layout: default
         //         images[index].className = "active-slider-img";
         //     });
         // });
+
+        updateCropUI();
+    }
+
+    function next(event)
+    {
+        deselect();
+
+        index++;
+        if (index >= images.length)
+            index = 1;
+
+        select()
         event.stopPropagation();
     }
 
     function prev(event)
     {
-        images[index].className = "exit-right-slider-img";
-        dots[index-1].classList.remove("active-dot");
+        deselect()
         index--;
         if (index < 1)
             index = images.length - 1;
-        images[index].className = "active-slider-img";
-        dots[index-1].classList.add("active-dot");
 
-        // requestAnimationFrame(() => {
-        //     requestAnimationFrame(() => {
-        //         images[index].className = "active-slider-img";
-        //     });
-        // });
+        select();
         event.stopPropagation();
     }
+
+    function checkImageCrop(imgElement)
+    {
+        if (!imgElement.complete) return null;
+
+        const naturalWidth = imgElement.naturalWidth;
+        const naturalHeight = imgElement.naturalHeight;
+
+        const renderedWidth = imgElement.clientWidth;
+        const renderedHeight = imgElement.clientHeight;
+
+        const naturalAspect = naturalWidth / naturalHeight;
+        const renderedAspect = renderedWidth / renderedHeight;
+
+        const threshold = 0.01; 
+        const ratioDifference = naturalAspect - renderedAspect;
+
+        console.log(`nat: ${naturalWidth}x${naturalHeight}, rend: ${renderedWidth}x${renderedHeight}, ratioDiff: ${ratioDifference}`);
+
+        if (Math.abs(ratioDifference) < threshold)
+        {
+            return { cropped: false, axis: 'none' };
+        }
+        else if (ratioDifference > 0)
+        {
+            return { cropped: true, axis: 'horizontal' };
+        }
+        else
+        {
+            return { cropped: true, axis: 'vertical' };
+        }
+    }
+
+    function updateCropUI()
+    {
+        let container = images[index];
+        let img = container.querySelector("img");
+        const status = checkImageCrop(img);
+        if (status && status.cropped)
+        {
+            img.addEventListener('mousemove', trackPanning);
+            img.addEventListener('mouseleave', centrePan);
+        }
+        else
+        {
+            img.removeEventListener('mousemove', trackPanning);
+            img.removeEventListener('mouseleave', centrePan);
+            centrePan();
+        }
+    }
+
+    function trackPanning(e)
+    {
+        const img = images[index].querySelector("img");
+
+        const rect = img.getBoundingClientRect();
+        const xPercent = ((e.clientX - rect.left) / rect.width) * 100;
+        const yPercent = ((e.clientY - rect.top) / rect.height) * 100;
+
+        img.style.setProperty('--mouse-x', `${xPercent}%`);
+        img.style.setProperty('--mouse-y', `${yPercent}%`);
+    }
+
+    function centrePan(e)
+    {
+        const img = images[index].querySelector("img");
+
+        img.style.removeProperty('--mouse-x');
+        img.style.removeProperty('--mouse-y');
+    }
+
+
+    window.addEventListener('resize', updateCropUI);
+    updateCropUI();
 </script>
 {% endif %}

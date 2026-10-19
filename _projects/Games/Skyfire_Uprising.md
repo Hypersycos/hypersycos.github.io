@@ -9,7 +9,7 @@ technologies: [Unreal Engine 5]
 languages: [C++]
 skills: [Group Management, Collaboration Skills]
 description: "Save Earth from an alien invasion!"
-images: [{preview: true, description: "Screenshot of gameplay"}]
+images: [{name: "Skyfire_Uprising", description: "Screenshot of gameplay"}]
 ---
 
 ## Overview

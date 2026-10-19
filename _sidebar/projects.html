@@ -164,17 +164,27 @@ order: 2
     {% for page in cat_items %}
         {% if page.hide != true %}
         <div class="project">
-            {% assign preview = page.images | where: "preview", true | first %}
-            {% if preview.path %}
-            {% assign imgpath = preview.path %}
-            {% assign display_img = true %}
+            {% assign preview = page.images | where: "preview", true %}
+            {% if preview.size == 0 %}
+                {% if page.images.size > 0 %}
+                    {% assign preview = page.images | first %}
+                {% else %}
+                    {% assign preview = nil %}
+                {% endif %}
             {% else %}
-            {% assign imgpath = "/public/images/projects/" | append: title | append: preview.name | relative_url %}
-            {% unless preview.name contains "." %}
-                {% assign imgpath = imgpath | append: ".webp" %}
-            {% endunless %}
-            {% assign file = site.static_files | where: "path", imgpath | first %}
-            {% assign display_img = file %}
+                {% assign preview = preview | first %}
+            {% endif %}
+            {% if preview.path %}
+                {% assign imgpath = preview.path %}
+                {% assign display_img = true %}
+            {% else %}
+                {% assign title = page.path | split: '/' | last | split: '.' | first %}
+                {% assign imgpath = "/public/images/projects/" | append: title | append: '/' | append: preview.name | relative_url %}
+                {% unless preview.name contains "." %}
+                    {% assign imgpath = imgpath | append: ".webp" %}
+                {% endunless %}
+                {% assign file = site.static_files | where: "path", imgpath | first %}
+                {% assign display_img = file %}
             {% endif %}
             <div class="project-img">
                 {% if display_img %}
