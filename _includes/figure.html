@@ -18,6 +18,7 @@
     {% unless include.path contains "." %}
         {% assign path = path | append: ".webp" %}
     {% endunless %}
+{% elsif include.content %}
 {% else %}
     {% assign path = include.path | relative_url %}
 {% endif %}
@@ -25,6 +26,8 @@
 <figure id="{% if include.ref %}{{ include.ref }}{% else %}fig-{{ display_number }}{% endif %}" class="{% if float %}float{% else %}inline{% endif %}">
     {% if include.youtube %}
         <iframe src="{{path}}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    {% elsif include.content %}
+        <div>{{include.content | markdownify}}</div>
     {% else %}
         <img onclick="fullscreenFigure(this)" src="{{ path }}" alt="{{ include.alt | default include.desc }}">
     {% endif %}

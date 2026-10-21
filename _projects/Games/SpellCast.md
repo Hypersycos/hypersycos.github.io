@@ -8,10 +8,11 @@ technologies: [Unity, Mirror]
 languages: [C#]
 skills: [Networking, Time Management, Collaboration Skills]
 description: "Prototype for a competitive arena game. Both teams race to destroy a central objective, unlocked by completing individual objectives unique to each class."
-images: [{name: "Menu", description: "The main menu"},
-         {name: "Description", description: "An overview of the map, game loop and mechanics"},
-         {name: "Shop", description: "The shop UI"},
-         {name: "Combat", description: "An example of combat", preview: true}]
+images: [{name: "Menu", description: "The main menu", full: true},
+         {name: "Description", description: "An overview of the map, game loop and mechanics", full: true},
+         {name: "Shop", description: "The shop UI", full: true},
+         {name: "Combat", description: "An example of combat", full: true}]
+slider-aspect: "1.8"
 ---
 
 ## Overview

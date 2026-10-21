@@ -64,29 +64,43 @@
 }*/
 
 
-@media (min-width: 48em) {
+@media (min-width: 48em)
+{
   .content {
     max-width: calc(100% - 26em);
   }
 }
 
-.toc ul {
+.toc ul
+{
   margin-bottom: 0px;
 }
 
-.sidebar-image:hover ~ .sidebar-about a {
+.sidebar-image:hover ~ .sidebar-about a
+{
   text-decoration: underline;
 }
 
-.project-links a {
-  margin-right: .75rem;
+.project-links
+{
+  margin-bottom: 1em;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .75em;
 }
 
-.project-skill {
+.project-links a
+{
+  white-space: nowrap;
+}
+
+.project-skill
+{
   margin-bottom: 0;
 }
 
-.page, .post {
+.page, .post
+{
   max-width: 45em;
   margin: 0 auto;
 }
@@ -170,11 +184,6 @@
   {
     cursor: pointer;
 
-    img
-    {
-      transition: filter 0.25s ease, object-position 0.4s ease;
-    }
-
     img:hover, .slider-description
     {
       transition: filter 0.25s ease;
@@ -182,9 +191,17 @@
 
     img
     {
+      transition: filter 0.25s ease, object-position 0.4s ease;
       --mouse-x: 50%;
       --mouse-y: 50%;
       object-position: var(--mouse-x) var(--mouse-y);
+      aspect-ratio: var(--aspect);
+    }
+
+    img.full
+    {
+      object-position: center;
+      object-fit: contain;
     }
 
     :hover img, .slider-description:hover
@@ -298,6 +315,7 @@
     border-radius: 0;
     min-width: 0;
     min-height: 0;
+    width: 100%;
   }
 
   iframe
@@ -321,15 +339,15 @@
   flex-direction: column;
 }
 
-.stage-left-slider-img, .exit-left-slider-img
+/* .stage-left-slider-img, .exit-left-slider-img
 {
-  /* transform: translateX(-100%) !important; */
+  transform: translateX(-100%) !important;
 }
 
 .stage-right-slider-img, .exit-right-slider-img
 {
-  /* transform: translateX(100%) !important; */
-}
+  transform: translateX(100%) !important;
+} */
 
 .stage-left-slider-img, .stage-right-slider-img, .exit-left-slider-img, .exit-right-slider-img
 {
@@ -597,7 +615,7 @@
 .resize-transition-stopper *
 {
   transition: none !important;
-  animation: none !important;
+  /* animation: none !important; */
 }
 
 figure img

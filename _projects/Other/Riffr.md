@@ -10,7 +10,7 @@ technologies: [React]
 languages: [TypeScript, HTML]
 skills: [Collaboration Skills]
 description: "A tool to assist musicians with \"jamming\" together online, by recording phrases and then playing all the recordings at once, effectively offset by one phase."
-images: [{name: "Riffer"}]
+images: [{name: "Riffr"}]
 ---
 
 ## Overview

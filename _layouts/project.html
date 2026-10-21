@@ -13,13 +13,27 @@ layout: default
     {% assign img_path = "/public/images/projects/" | append: filename | append: "/" | relative_url %}
 
     <div class="project-links">
-        {% for link in page.links %}
-        {% if link[0] == "GitHub" %}
-            {% capture extra %}<i class="bi bi-github"></i>{% endcapture %}
-        {% elsif "Itch.io,Nexus Mods" contains link[0] %}
-            {% capture extra %}<div class="{{link[0] | slugify: 'latin'}}"></div>{% endcapture %}
+        {% if page.named_links %}
+            {% assign links = page.named_links %}
+        {% else %}
+            {% assign links = page.links %}
         {% endif %}
-        <a href="{{link[1]}}">{% if extra %}{{extra}} {% endif %}{{link[0]}}</a>
+        {% for link in links %}
+            {% if link.type %}
+                {% assign type = link.type %}
+                {% assign url = link.url %}
+                {% assign text = link.name %}
+            {% else %}
+                {% assign type = link[0] %}
+                {% assign url = link[1] %}
+                {% assign text = link[0] %}
+            {% endif %}
+            {% if type == "GitHub" %}
+                {% capture extra %}<i class="bi bi-github"></i>{% endcapture %}
+            {% elsif "Itch.io,Nexus Mods" contains type %}
+                {% capture extra %}<div class="{{type | slugify: 'latin'}}"></div>{% endcapture %}
+            {% endif %}
+            <a href="{{url}}">{% if extra %}{{extra}} {% endif %}{{text}}</a>
         {% endfor %}
     </div>
     
@@ -31,10 +45,10 @@ layout: default
     {% if image_count > 0 %}
     <div id="outer-images" class="project-images" onclick="null">
         <div class="spacer"></div>
-        {% if image_count > 1 %}
-            <button onclick="prev(event)"><i class="fa-solid fa-circle-chevron-left"></i></button>
-        {% endif %}
-        <div id="inner-images" onclick="toggleFullscreen(event)">
+            {% if image_count > 1 %}
+                <button onclick="prev(event)"><i class="fa-solid fa-circle-chevron-left"></i></button>
+            {% endif %}
+            <div id="inner-images" onclick="toggleFullscreen(event)"{% if page.slider-aspect %}style="--aspect: {{page.slider-aspect}}" {% endif %}>
             {% if image_count > 1 %}
                 <div class="slider-progress">
                 {% for img in images %}
@@ -60,10 +74,11 @@ layout: default
                         <img src={{ file.path }}>
                     {% elsif file.name %}
                         {% if file.name contains "." %}
-                            <img src={{ img_path | append: file.name }}>
+                            {% assign src = img_path | append: file.name %}
                         {% else %}
-                            <img src={{ img_path | append: file.name | append: ".webp" }}>
+                            {% assign src = img_path | append: file.name | append: ".webp" %}
                         {% endif %}
+                        <img src="{{ src }}"{% if file.full or page.slider-full and file.full == nil %}class="full"{% endif %}>
                     {% endif %}
                     {% if file.description %}
                     <p class="slider-description">{{file.description}}</p>
@@ -133,7 +148,7 @@ layout: default
         images[index].className = "exit-right-slider-img";
         dots[index-1].classList.remove("active-dot");
         images[index].removeEventListener('mousemove', trackPanning);
-        images[index].removeEventListener('mouseleave', centrePan);
+        images[index].removeEventListener('mouseleave', trackPanning);
         centrePan();
     }
 
@@ -208,29 +223,45 @@ layout: default
 
     function updateCropUI()
     {
+        {% if image_count > 1 %}
         let container = images[index];
         let img = container.querySelector("img");
         const status = checkImageCrop(img);
         if (status && status.cropped)
         {
             img.addEventListener('mousemove', trackPanning);
-            img.addEventListener('mouseleave', centrePan);
+            img.addEventListener('mouseleave', trackPanning);
         }
         else
         {
             img.removeEventListener('mousemove', trackPanning);
-            img.removeEventListener('mouseleave', centrePan);
+            img.removeEventListener('mouseleave', trackPanning);
             centrePan();
         }
+        {% endif %}
     }
+
+    const a = Math.pow(4, 1/3);
 
     function trackPanning(e)
     {
         const img = images[index].querySelector("img");
 
         const rect = img.getBoundingClientRect();
-        const xPercent = ((e.clientX - rect.left) / rect.width) * 100;
-        const yPercent = ((e.clientY - rect.top) / rect.height) * 100;
+        let xPercent = ((e.clientX - rect.left) / rect.width);
+        let yPercent = ((e.clientY - rect.top) / rect.height);
+
+        xPercent = (a * xPercent - a / 2);
+        yPercent = (a * yPercent - a / 2);
+        xPercent *= xPercent * xPercent;
+        yPercent *= yPercent * yPercent;
+
+        xPercent = (xPercent + .5) * 100;
+        yPercent = (yPercent + .5) * 100;
+
+        const clamp = (val) => Math.min(Math.max(val, 0), 100)
+        xPercent = clamp(xPercent);
+        yPercent = clamp(yPercent);
 
         img.style.setProperty('--mouse-x', `${xPercent}%`);
         img.style.setProperty('--mouse-y', `${yPercent}%`);
@@ -238,14 +269,18 @@ layout: default
 
     function centrePan(e)
     {
+        {% if image_count > 1 %}
         const img = images[index].querySelector("img");
 
         img.style.removeProperty('--mouse-x');
         img.style.removeProperty('--mouse-y');
+        {% endif %}
     }
 
-
+    {% if image_count > 1 %}
+    outer.addEventListener('mouseleave', centrePan);
     window.addEventListener('resize', updateCropUI);
     updateCropUI();
+    {% endif %}
 </script>
 {% endif %}
