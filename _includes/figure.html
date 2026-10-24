@@ -1,5 +1,6 @@
 {% unless figure_tracker %}
   {% assign figure_tracker = "" | split:"," %}
+  {% assign ref_tracker = "" | split:"," %}
 {% endunless %}
 
 {% assign figure_tracker = figure_tracker | push: page.path %}
@@ -7,7 +8,16 @@
 {% assign current_page_instances = figure_tracker | where_exp: "item", "item == page.path" %}
 {% assign display_number = current_page_instances.size %}
 
-{% assign float = include.float | default: true, allow_false: true %}
+{% if include.float == nil %}
+    {% assign float = true %}
+{% else %}
+    {% assign flaot = include.float %}
+{% endif %}
+
+{% if include.ref %}
+    {% assign ref_num = include.ref | append: ":" | append: display_number %}
+    {% assign ref_tracker = ref_tracker | push: ref_num %}
+{% endif %}
 
 {% if include.youtube %}
     {% assign path = "https://www.youtube.com/embed/" | append: include.path %}
@@ -31,7 +41,9 @@
     {% else %}
         <img onclick="fullscreenFigure(this)" src="{{ path }}" alt="{{ include.alt | default include.desc }}">
     {% endif %}
-    <figcaption><b>Figure {{ display_number }}: </b>{{ include.desc }}</figcaption>
+    {% assign markdownd = include.desc | markdownify | strip %}
+    {% assign markdownd_end = markdownd.size | minus: 7 %}
+    <figcaption><b>Figure {{ display_number }}: </b>{{ markdownd | slice: 3, markdownd_end }}</figcaption>
 </figure>
 {% if display_number == 1 %}
 <div onclick="fullscreenFigure(null)" id="fullscreen-figure-viewer" class="no-display">
