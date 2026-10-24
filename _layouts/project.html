@@ -37,8 +37,16 @@ layout: default
         {% endfor %}
     </div>
     
-    {% assign ordered_images = page.images | where_exp:"file", "file.order != nil" | sort: "order" %}
+    {% assign ordered_images = page.images | where_exp:"file", "file.order != nil" %}
+    {% if ordered_images != nil %}
+        {% assign ordered_images = ordered_images | sort: "order" %}
+    {% else %}
+        {% assign ordered_images = "" | split: "," %}
+    {% endif %}
     {% assign unordered_images = page.images | where_exp: "file", "file.order == nil" %}
+    {% if unordered_images == nil %}
+        {% assign unordered_images = "" | split: "," %}
+    {% endif %}
     {% assign images = ordered_images | concat: unordered_images %}
     {% assign image_count = images.size %}
 
