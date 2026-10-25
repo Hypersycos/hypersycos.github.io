@@ -499,7 +499,7 @@
       background: white !important;
       padding: 0 !important;
 
-      border-bottom: #aaa solid 1px !important;
+      border-bottom: #4c6759 solid 1px !important;
       border-bottom-left-radius: 0 !important;
       border-bottom-right-radius: 0 !important;
       max-width: 100% !important;
@@ -514,10 +514,21 @@
     ul
     {
       padding-left: 1em !important;
+    }
+
+    .toc > ul
+    {
       overflow-y: auto !important;
       scrollbar-gutter: stable;
       scrollbar-color: #4c6759 #85b49c;
       scrollbar-width: thin;
+      --can-scroll: initial;
+      animation: detect-overflow linear;
+      animation-timeline: scroll(self y);
+
+      border-bottom-style: solid;
+      border-bottom: 1px solid var(--can-scroll, transparent);
+      border-radius: 0 !important;
     }
 
     .collapsible-toc ul {
@@ -526,6 +537,21 @@
       visibility: visible !important;
       background: none !important;
     }
+  }
+}
+
+@keyframes detect-overflow {
+  from, to {
+    --can-scroll: #4c6759; /* Evaluates to a space (truthy) if scrollable */
+  }
+}
+
+@container toc scroll-state(scrollable: y)
+{
+  .toc > ul
+  {
+    border-bottom: #4c6759 solid 1px !important;
+    border-radius: 0;
   }
 }
 
