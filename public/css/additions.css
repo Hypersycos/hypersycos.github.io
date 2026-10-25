@@ -489,17 +489,19 @@
       display: flex;
       flex-direction: column;
       max-height: 100%;
+      background-color: #abe8c9;
     }
 
     h2
     {
       margin-top: 0;
       cursor: default !important;
-      background: none !important;
+      background: white !important;
       padding: 0 !important;
 
       border-bottom: #aaa solid 1px !important;
-      border-radius: 0 !important;
+      border-bottom-left-radius: 0 !important;
+      border-bottom-right-radius: 0 !important;
       max-width: 100% !important;
       text-align: center;
     }
@@ -514,6 +516,8 @@
       padding-left: 1em !important;
       overflow-y: auto !important;
       scrollbar-gutter: stable;
+      scrollbar-color: #4c6759 #85b49c;
+      scrollbar-width: thin;
     }
 
     .collapsible-toc ul {
@@ -548,11 +552,16 @@
   ul
   {
     display: block;
-    background: #ddd;
+    background: #abe8c9;
     border-radius: 5px;
     height: auto;
     overflow: hidden;
     visibility: visible;
+  }
+
+  a
+  {
+    color: #0062a7;
   }
 }
 
@@ -910,4 +919,16 @@ h2:has(+ h3), h3:has(+ h4), h4:has(+ h5)
   top: 0; left: 0; right: 0; bottom: 0;
   pointer-events: none;
   transition: box-shadow 0.3s ease;
+}
+
+p code, figcaption code
+{
+  background: none;
+  font-size: 100%;
+  padding: 0 .25em;
+}
+
+p code
+{
+  background: #00000008;
 }

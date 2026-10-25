@@ -15,10 +15,17 @@ images: [{path: "https://shared.fastly.steamstatic.com/store_item_assets/steam/a
 
 ## Overview
 
-This page describes three mods implemented using BepinEx and HarmonyX:
+This page describes three mods for the Unity game [Arkshot](https://store.steampowered.com/app/468800/Arkshot/), implemented using BepinEx and HarmonyX:
 - [Arkshot-MultiplayerSync](https://github.com/Hypersycos/Arkshot-MultiplayerSync), a framework for networking mod configurations
 - [Arkshot-MorePlayers](https://github.com/Hypersycos/Arkshot-MorePlayers), which increases the maximum player count of a lobby beyond 4
 - [Arkshot-StaminaPlus](https://github.com/Hypersycos/Arkshot-StaminaPlus), a mod which allows customisation of the stamina costs (and generation) of different actions and powerups
+
+Installation instructions can be found in the README of each mod.<br>
+**Note:** Arkshot is multiplayer only and there is no active playerbase, so you would need a friend.
+
+### Context
+
+[Arkshot](https://store.steampowered.com/app/468800/Arkshot/) is a bow-based FPS game which is a hybrid between a party game and a competitive arena shooter. When playing it with my friends we treat it casually, and found some of the stamina limitations to have negative effects on our enjoyment. There's also more than 4 of us, but the game limits lobbies to 4 players. I created these mods to solve these problems for us.
 
 ## Technical Details
 
@@ -32,11 +39,11 @@ Required mods and synced data are stored in static Dictionaries. When a lobby is
 
 ### MorePlayers
 
-MorePlayers registers itself as a conditional `MultiplayerSync` requirement if the maxPlayerCount is greater than 4.
+MorePlayers registers itself as a conditional [MultiplayerSync](#multiplayersync) requirement if the maxPlayerCount is greater than 4.
 
-It uses a transpiler on the createRoom method to replace the hard-coded constant on the room size with a read of the config variable.
+It uses a transpiler on the `createRoom` method to replace the hard-coded constant on the room size with a read of the config variable.
 
-It also patches the spawnPlayer method. The vanilla game delays your respawn by `player_id / 4`, presumably to help avoid spawning players in the same location. However, when this delay becomes greater than 1, players enter an infinite respawn loop upon dying. To avoid this, the delay is replaced with `id % 4`. During the first spawn the player's id is also used as a fallback if no free spawn-point is available, however this can cause issues if there are more players than spawn points. This fallback is replaced with `id % spawn_count`.
+It also patches the `spawnPlayer` method. The vanilla game delays your respawn by `player_id / 4f`, presumably to help avoid spawning players in the same location. However, when this delay becomes greater than 1, players enter an infinite respawn loop upon dying. To avoid this, the delay is replaced with `id % 4 / 4f`. During the initial spawn, as well as if no free spawn-point can be found on respawn, the player's id is used as an index in the spawn point list - however this causes issues if there are more players than spawn points. This fallback is replaced with `id % spawn_count`.
 
 ### StaminaPlus
 
@@ -86,4 +93,17 @@ This approach is fragile to changes in the code-base, but the game has not been 
 
 ### What I Learned
 
+- .NET decompilation and the CIL language
+- How Harmony patches work, and when different types (Postfix/Prefix and Transpilers) are appropriate
+- The basics of Photon networking
+
 ### What I'd Do Differently
+
+The mods were ultimately primarily designed for me and my friends to use, and the game has basically no players, so I didn't include some more player-friendly features. If this was not the case, I would implement
+
+- An in-game config editor for StaminaPlus
+- More robust property management
+    - currently the text string for `SyncedEntry` can be specified entirely by the mod, easily allowing for conflicts
+- Better handling of clients not having mods
+    - Entirely unmodded clients are able to join modded servers, and wouldn't know any better
+    - Some mods (such as StaminaPlus) would easily be capable of gracefully falling back to an unmodded state if some clients didn't have them
