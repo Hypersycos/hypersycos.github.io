@@ -11,7 +11,7 @@
 {% if include.float == nil %}
     {% assign float = true %}
 {% else %}
-    {% assign flaot = include.float %}
+    {% assign float = include.float %}
 {% endif %}
 
 {% if include.ref %}
@@ -24,7 +24,8 @@
 {% elsif include.external %}
     {% assign path = include.path %}
 {% elsif include.project %}
-    {% assign path = "/public/images/projects/" | append: page.title | append: "/" | append: include.path | relative_url %}
+    {% assign filename = page.path | split: '/' | last | split: '.' | first %}
+    {% assign path = "/public/images/projects/" | append: filename | append: "/" | append: include.path | relative_url %}
     {% unless include.path contains "." %}
         {% assign path = path | append: ".webp" %}
     {% endunless %}
@@ -33,33 +34,55 @@
     {% assign path = include.path | relative_url %}
 {% endif %}
 
+{% if include.comparison %}
+    {% if include.external %}
+        {% assign path2 = include.path2 %}
+    {% elsif include.project %}
+        {% assign filename = page.path | split: '/' | last | split: '.' | first %}
+        {% assign path2 = "/public/images/projects/" | append: filename | append: "/" | append: include.path2 | relative_url %}
+        {% unless include.path contains "." %}
+            {% assign path2 = path2 | append: ".webp" %}
+        {% endunless %}
+    {% elsif include.content %}
+    {% else %}
+        {% assign path2 = include.path | relative_url %} %}
+    {% endif %}
+{% endif %}
+
 <figure id="{% if include.ref %}{{ include.ref }}{% else %}fig-{{ display_number }}{% endif %}" class="{% if float %}float{% else %}inline{% endif %}">
     {% if include.youtube %}
         <iframe src="{{path}}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     {% elsif include.content %}
         <div>{{include.content | markdownify}}</div>
+    {% elsif include.comparison %}
+        <div class="img-comparison-container{% if include.vertical %} vertical{% else %} horizontal{% endif %}" onclick="fullscreenFigure(event, this)">
+            <img src="{{ path2 }}" alt="{{ include.alt2 | default: '' }}" {% if include.noscale %}class="noscale"{% endif %}>
+            <img src="{{ path }}" alt="{{ include.alt | default: include.desc }}" class="img-comparison-top {% if include.noscale %}noscale{% endif %}">
+            <div class="img-comparison-divider" onclick="event.stopPropagation()" onpointerdown="startComparisonDrag(event, this)"></div>
+        </div>
     {% else %}
-        <img onclick="fullscreenFigure(this)" src="{{ path }}" alt="{{ include.alt | default include.desc }}">
+        <img {% if include.noscale %}class="noscale"{% endif %} onclick="fullscreenFigure(event, this)" src="{{ path }}" alt="{{ include.alt | default: include.desc }}">
     {% endif %}
     {% assign markdownd = include.desc | markdownify | strip %}
     {% assign markdownd_end = markdownd.size | minus: 7 %}
     <figcaption><b>Figure {{ display_number }}: </b>{{ markdownd | slice: 3, markdownd_end }}</figcaption>
 </figure>
 {% if display_number == 1 %}
-<div onclick="fullscreenFigure(null)" id="fullscreen-figure-viewer" class="no-display">
+<div onclick="fullscreenFigure(event, null)" id="fullscreen-figure-viewer" class="no-display">
     <figure>
-        <img>
-        <figcaption></figcaption>
     </figure>
 </div>
 <script>
     const fullViewer = document.getElementById("fullscreen-figure-viewer");
-    const fullImg = fullViewer.querySelector("img");
-    const caption = fullViewer.querySelector("figcaption");
+    const fig = fullViewer.querySelector("figure");
     var current = null;
+    let activeComparison = null;
+    let wasDragging = false;
 
-    function fullscreenFigure(figure)
+    function fullscreenFigure(event, figure)
     {
+        if (wasDragging)
+            return;
         if (current == figure || figure == null)
         {
             fullViewer.classList.add("no-display");
@@ -67,11 +90,67 @@
         }
         else
         {
-            fullImg.src = figure.src;
-            caption.innerHTML = figure.parentElement.querySelector("figcaption").innerHTML;
+            if (!window.matchMedia('(min-width: 48em)').matches)
+                return;
+
+            fig.innerHTML = figure.parentElement.innerHTML;
             fullViewer.classList.remove("no-display");
             current = figure;
         }
+    }
+
+    function startComparisonDrag(event, divider)
+    {
+        event.stopPropagation();
+        activeComparison = divider.closest('.img-comparison-container');
+        wasDragging = true;
+        
+        window.addEventListener('pointermove', onComparisonMove);
+        window.addEventListener('pointerup', onComparisonUp);
+    }
+
+    function onComparisonMove(event)
+    {
+        if (!activeComparison) return;
+        const rect = activeComparison.getBoundingClientRect();
+        const isVertical = activeComparison.classList.contains('vertical');
+
+        let topImg = [activeComparison.querySelector('.img-comparison-top')];
+        let divider = [activeComparison.querySelector('.img-comparison-divider')]
+        if (current)
+        {
+            topImg.push(current.querySelector('.img-comparison-top'));
+            divider.push(current.querySelector('.img-comparison-divider'));
+        }
+        if (isVertical)
+        {
+            let y = event.clientY - rect.top;
+            if (y < 0) y = 0;
+            if (y > rect.height) y = rect.height;
+            const percent = (y / rect.height) * 100;
+
+            topImg.forEach((e) => e.style.clipPath = `polygon(0 0, 100% 0, 100% ${percent}%, 0 ${percent}%)`);
+            divider.forEach((e) => e.style.top = percent + '%');
+        }
+        else
+        {
+            let x = event.clientX - rect.left;
+            if (x < 0) x = 0;
+            if (x > rect.width) x = rect.width;
+            const percent = (x / rect.width) * 100;
+
+            topImg.forEach((e) => e.style.clipPath = `polygon(0 0, ${percent}% 0, ${percent}% 100%, 0 100%)`);
+            divider.forEach((e) => e.style.left = percent + '%');
+        }
+    }
+
+    function onComparisonUp(event)
+    {
+        setTimeout(() => {
+            wasDragging = false;
+        }, 100);
+        window.removeEventListener('pointermove', onComparisonMove);
+        window.removeEventListener('pointerup', onComparisonUp);
     }
 </script>
 {% endif %}
