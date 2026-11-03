@@ -10,8 +10,12 @@
 
 {% if include.float == nil %}
     {% assign float = true %}
+    {% assign float-type = false %}
 {% else %}
     {% assign float = include.float %}
+    {% if float %}
+        {% assign float-type = "float-" | append: include.float %}
+    {% endif %}
 {% endif %}
 
 {% if include.ref %}
@@ -49,16 +53,45 @@
     {% endif %}
 {% endif %}
 
-<figure id="{% if include.ref %}{{ include.ref }}{% else %}fig-{{ display_number }}{% endif %}" class="{% if float %}float{% else %}inline{% endif %}">
+{% if include.comparison and include.path3 %}
+    {% if include.external %}
+        {% assign path3 = include.path3 %}
+    {% elsif include.project %}
+        {% assign filename = page.path | split: '/' | last | split: '.' | first %}
+        {% assign path3 = "/public/images/projects/" | append: filename | append: "/" | append: include.path3 | relative_url %}
+        {% unless include.path contains "." %}
+            {% assign path3 = path3 | append: ".webp" %}
+        {% endunless %}
+    {% elsif include.content %}
+    {% else %}
+        {% assign path3 = include.path | relative_url %} %}
+    {% endif %}
+{% endif %}
+
+<figure id="{% if include.ref %}{{ include.ref }}{% else %}fig-{{ display_number }}{% endif %}" class="{% if float %}float{% else %}inline{% endif %}{% if float-type %} {{float-type}}{% endif %}">
     {% if include.youtube %}
         <iframe src="{{path}}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     {% elsif include.content %}
         <div>{{include.content | markdownify}}</div>
     {% elsif include.comparison %}
-        <div class="img-comparison-container{% if include.vertical %} vertical{% else %} horizontal{% endif %}" onclick="fullscreenFigure(event, this)">
-            <img src="{{ path2 }}" alt="{{ include.alt2 | default: '' }}" {% if include.noscale %}class="noscale"{% endif %}>
-            <img src="{{ path }}" alt="{{ include.alt | default: include.desc }}" class="img-comparison-top {% if include.noscale %}noscale{% endif %}">
-            <div class="img-comparison-divider" onclick="event.stopPropagation()" onpointerdown="startComparisonDrag(event, this)"></div>
+        {% assign noscale = false %}
+        <div class="img-comparison-container{% if include.vertical %} vertical{% else %} horizontal{% endif %}{% if include.path3 %} three-way{% endif %}"
+            onclick="fullscreenFigure(event, this)"
+            style="--dividerHeight: {{include.dividerHeight | default: 50}}%;
+            --divider: {{include.divider | default: 50}}%;
+            --divider1: {{include.divider1 | default: 33}}%;
+            --divider2: {{include.divider2 | default: 66}}%;">
+            {% if include.path3 %}
+                <img src="{{ path3 }}" alt="{{ include.alt3 | default: '' }}" {% if noscale %}class="noscale"{% endif %}>
+                <img src="{{ path2 }}" alt="{{ include.alt2 | default: '' }}" class="img-comparison-mid{% if noscale %} noscale{% endif %}">
+                <img src="{{ path }}" alt="{{ include.alt | default: include.desc }}" class="img-comparison-top{% if noscale %} noscale{% endif %}">
+                <div class="img-comparison-divider divider-1" data-handle="1" onpointerdown="startComparisonDrag(event, this)" onclick="event.stopPropagation()"></div>
+                <div class="img-comparison-divider divider-2" data-handle="2" onpointerdown="startComparisonDrag(event, this)" onclick="event.stopPropagation()"></div>
+            {% else %}
+                <img src="{{ path2 }}" alt="{{ include.alt2 | default: '' }}" {% if noscale %}class="noscale"{% endif %}>
+                <img src="{{ path }}" alt="{{ include.alt | default: include.desc }}" class="img-comparison-top{% if noscale %} noscale{% endif %}">
+                <div class="img-comparison-divider" onpointerdown="startComparisonDrag(event, this)" onclick="event.stopPropagation()"></div>
+            {% endif %}
         </div>
     {% else %}
         <img {% if include.noscale %}class="noscale"{% endif %} onclick="fullscreenFigure(event, this)" src="{{ path }}" alt="{{ include.alt | default: include.desc }}">
@@ -77,6 +110,7 @@
     const fig = fullViewer.querySelector("figure");
     var current = null;
     let activeComparison = null;
+    let activeDivider = null;
     let wasDragging = false;
 
     function fullscreenFigure(event, figure)
@@ -103,6 +137,7 @@
     {
         event.stopPropagation();
         activeComparison = divider.closest('.img-comparison-container');
+        activeDivider = divider;
         wasDragging = true;
         
         window.addEventListener('pointermove', onComparisonMove);
@@ -111,36 +146,65 @@
 
     function onComparisonMove(event)
     {
-        if (!activeComparison) return;
+        if (!activeComparison || !activeDivider) return;
         const rect = activeComparison.getBoundingClientRect();
         const isVertical = activeComparison.classList.contains('vertical');
+        const isThreeWay = activeComparison.classList.contains('three-way');
+        const handleId = activeDivider.dataset.handle;
 
-        let topImg = [activeComparison.querySelector('.img-comparison-top')];
-        let divider = [activeComparison.querySelector('.img-comparison-divider')]
-        if (current)
-        {
-            topImg.push(current.querySelector('.img-comparison-top'));
-            divider.push(current.querySelector('.img-comparison-divider'));
-        }
-        if (isVertical)
-        {
-            let y = event.clientY - rect.top;
-            if (y < 0) y = 0;
-            if (y > rect.height) y = rect.height;
-            const percent = (y / rect.height) * 100;
+        let percent = 0;
 
-            topImg.forEach((e) => e.style.clipPath = `polygon(0 0, 100% 0, 100% ${percent}%, 0 ${percent}%)`);
-            divider.forEach((e) => e.style.top = percent + '%');
+        const containers = [activeComparison];
+        if (current) containers.push(current);
+
+        if (isThreeWay)
+        {
+            if (isVertical)
+            {
+                let y = event.clientY - rect.top;
+                y = Math.max(0, Math.min(rect.height, y));
+                percent = (y / rect.height) * 100;
+            }
+            else
+            {
+                let x = event.clientX - rect.left;
+                x = Math.max(0, Math.min(rect.width, x));
+                percent = (x / rect.width) * 100;
+            }
+
+            if (handleId === "1")
+            {
+                containers.forEach(container => container.style.setProperty("--divider1", `${percent}%`));
+                if (percent+1 > parseFloat(activeComparison.style.getPropertyValue("--divider2")))
+                {
+                    containers.forEach(container => container.style.setProperty("--divider2", `${Math.min(100,percent+1)}%`));
+                }
+            }
+            else
+            {
+                containers.forEach(container => container.style.setProperty("--divider2", `${percent}%`));
+                if (percent-1 < parseFloat(activeComparison.style.getPropertyValue("--divider1")))
+                {
+                    containers.forEach(container => container.style.setProperty("--divider1", `${Math.max(0,percent-1)}%`));
+                }
+            }
         }
         else
         {
-            let x = event.clientX - rect.left;
-            if (x < 0) x = 0;
-            if (x > rect.width) x = rect.width;
-            const percent = (x / rect.width) * 100;
+            if (isVertical)
+            {
+                let y = event.clientY - rect.top;
+                y = Math.max(0, Math.min(rect.height, y));
+                percent = (y / rect.height) * 100;
+            }
+            else
+            {
+                let x = event.clientX - rect.left;
+                x = Math.max(0, Math.min(rect.width, x));
+                percent = (x / rect.width) * 100;
+            }
 
-            topImg.forEach((e) => e.style.clipPath = `polygon(0 0, ${percent}% 0, ${percent}% 100%, 0 100%)`);
-            divider.forEach((e) => e.style.left = percent + '%');
+            containers.forEach(container => container.style.setProperty("--divider", `${percent}%`));
         }
     }
 
@@ -149,6 +213,8 @@
         setTimeout(() => {
             wasDragging = false;
         }, 100);
+        activeComparison = null;
+        activeDivider = null;
         window.removeEventListener('pointermove', onComparisonMove);
         window.removeEventListener('pointerup', onComparisonUp);
     }

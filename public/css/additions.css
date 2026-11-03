@@ -180,6 +180,8 @@
 
 .project-images #inner-images:not(.image-float-container)
 {
+  flex-grow: 2;
+
   &:has(.active-slider-img img)
   {
     cursor: pointer;
@@ -740,28 +742,16 @@ figure.inline
     clear: both;
   }
 
-  figure.float:nth-of-type(even)
+  figure.float:not(.float-right, .float-alt):nth-of-type(even), figure.float.float-left, figure.float.float-alt:nth-of-type(odd)
   {
     float: left;
     margin-left: 0;
   }
 
-  figure.float:nth-of-type(odd)
+  figure.float:not(.float-left, .float-alt):nth-of-type(odd), figure.float.float-right, figure.float.float-alt:nth-of-type(even)
   {
     float: right;
     margin-right: 0;
-  }
-
-  figure.float.alt:nth-of-type(even)
-  {
-    float: right;
-    margin-right: 0;
-  }
-
-  figure.float.alt:nth-of-type(odd)
-  {
-    float: left;
-    margin-left: 0;
   }
 }
 
@@ -992,7 +982,8 @@ p code
                 height: auto;
                 pointer-events: none;
             }
-            .img-comparison-container .img-comparison-top {
+            .img-comparison-container .img-comparison-top,
+            .img-comparison-container .img-comparison-mid {
                 position: absolute;
                 top: 0;
                 left: 0;
@@ -1001,15 +992,15 @@ p code
                 object-fit: cover;
                 pointer-events: none;
             }
-            /* Horizontal Mode */
-            .img-comparison-container.horizontal .img-comparison-top {
-                clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%);
+            /* Horizontal Mode (2-way) */
+            .img-comparison-container.horizontal:not(.three-way) .img-comparison-top {
+                clip-path: polygon(0 0, var(--divider) 0, var(--divider) 100%, 0 100%);
             }
-            .img-comparison-container.horizontal .img-comparison-divider {
+            .img-comparison-container.horizontal:not(.three-way) .img-comparison-divider {
                 position: absolute;
                 top: 0;
                 bottom: 0;
-                left: 50%;
+                left: var(--divider);
                 width: 3px;
                 background: white;
                 box-shadow: 0 0 3px rgba(0,0,0,0.5);
@@ -1018,18 +1009,18 @@ p code
                 z-index: 10;
                 touch-action: none;
             }
-            .img-comparison-container.horizontal .img-comparison-divider::after {
+            .img-comparison-container.horizontal:not(.three-way) .img-comparison-divider::after {
                 background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline><polyline points="9 18 15 12 9 6"></polyline></svg>');
             }
-            /* Vertical Mode */
-            .img-comparison-container.vertical .img-comparison-top {
-                clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+            /* Vertical Mode (2-way) */
+            .img-comparison-container.vertical:not(.three-way) .img-comparison-top {
+                clip-path: polygon(0 0, 100% 0, 100% var(--divider), 0 var(--divider));
             }
-            .img-comparison-container.vertical .img-comparison-divider {
+            .img-comparison-container.vertical:not(.three-way) .img-comparison-divider {
                 position: absolute;
                 left: 0;
                 right: 0;
-                top: 50%;
+                top: var(--divider);
                 height: 3px;
                 background: white;
                 box-shadow: 0 0 3px rgba(0,0,0,0.5);
@@ -1038,15 +1029,61 @@ p code
                 z-index: 10;
                 touch-action: none;
             }
-            .img-comparison-container.vertical .img-comparison-divider::after {
+            .img-comparison-container.vertical:not(.three-way) .img-comparison-divider::after {
+                background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline><polyline points="18 9 12 15 6 9"></polyline></svg>');
+            }
+            /* Three-Way Horizontal */
+            .img-comparison-container.horizontal.three-way .img-comparison-top {
+                clip-path: polygon(0 0, var(--divider1) 0, var(--divider1) 100%, 0 100%);
+            }
+            .img-comparison-container.horizontal.three-way .img-comparison-mid {
+                clip-path: polygon(var(--divider1) 0, var(--divider2) 0, var(--divider2) 100%, var(--divider1) 100%);
+            }
+            .img-comparison-container.horizontal.three-way .img-comparison-divider {
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                width: 3px;
+                background: white;
+                box-shadow: 0 0 3px rgba(0,0,0,0.5);
+                transform: translateX(-50%);
+                cursor: ew-resize;
+                z-index: 10;
+                touch-action: none;
+            }
+            .img-comparison-container.horizontal.three-way .divider-1 { left: var(--divider1); }
+            .img-comparison-container.horizontal.three-way .divider-2 { left: var(--divider2); }
+            .img-comparison-container.horizontal.three-way .img-comparison-divider::after {
+                background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline><polyline points="9 18 15 12 9 6"></polyline></svg>');
+            }
+            /* Three-Way Vertical */
+            .img-comparison-container.vertical.three-way .img-comparison-top {
+                clip-path: polygon(0 0, 100% 0, 100% var(--divider1), 0 var(--divider1));
+            }
+            .img-comparison-container.vertical.three-way .img-comparison-mid {
+                clip-path: polygon(0 var(--divider1), 100% var(--divider1), 100% var(--divider2), 0 var(--divider2));
+            }
+            .img-comparison-container.vertical.three-way .img-comparison-divider {
+                position: absolute;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: white;
+                box-shadow: 0 0 3px rgba(0,0,0,0.5);
+                transform: translateY(-50%);
+                cursor: ns-resize;
+                z-index: 10;
+                touch-action: none;
+            }
+            .img-comparison-container.vertical.three-way .divider-1 { top: var(--divider1); }
+            .img-comparison-container.vertical.three-way .divider-2 { top: var(--divider2); }
+            .img-comparison-container.vertical.three-way .img-comparison-divider::after {
                 background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline><polyline points="18 9 12 15 6 9"></polyline></svg>');
             }
             /* Common Handle Styles */
             .img-comparison-divider::after {
                 content: "";
                 position: absolute;
-                top: 50%;
-                left: 50%;
                 transform: translate(-50%, -50%);
                 width: 36px;
                 height: 36px;
@@ -1057,4 +1094,16 @@ p code
                 background-repeat: no-repeat;
                 background-position: center;
                 background-size: 14px;
+            }
+
+            .img-comparison-container.vertical .img-comparison-divider::after
+            {
+              top: 50%;
+              left: var(--dividerHeight);
+            }
+
+            .img-comparison-container.horizontal .img-comparison-divider::after
+            {
+              top: var(--dividerHeight);
+              left: 50%;
             }

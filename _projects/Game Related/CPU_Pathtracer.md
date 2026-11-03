@@ -61,8 +61,19 @@ Materials are implemented using BSDFs. These provide `sample()`, `evaluate()` an
 {% include figure.html project=true path="Conductor" noscale=true float=false desc="Conductor spheres in MaterialsScene at 32spp, with roughness 0, 0.01, 0.02, 0.04, 0.06, 0.08" %}
 
 #### Dielectrics
+
 {% include figure.html project=true path="Dielectric-Joint" noscale=true float=false desc="Dielectric spheres in MaterialsScene at 32spp.<br>**Horizontal:** $$\eta$$ alternates between $$2/3$$ and $$1/2$$, and roughness is in pairs of 0.01, 0.04, 0.08.<br>**Vertical:** demonstrates different absorption factors: the top has uniform absorption no matter the distance travelled, followed by factors of 1, 5, 10 and 100" %}
+
+The provided SceneLoader and scenes did not include absorption parameters for Dielectric materials. As such, I came up with two different methods for approximating the effect when testing the material.
+
+- A fixed tint on the ray based on the material's fallback Albedo
+- Beer's law with a constant derived from a global thickness and the material's Albedo, providing a tint of the material's albedo when a ray travels a distance equal to the reference thickness. 
+
 #### Plastic
+
+{% include figure.html project=true path="Plastic-Phong" path2="Plastic-Dielectric" noscale=true comparison=true vertical=true float=false desc="A comparison of the Phong (top) and dielectric (bottom) models using spheres in MaterialsScene at 32spp.<br>**Horizontal:** $$\eta$$ alternates between $$2/3$$ and $$1/2$$, and roughness is in pairs of 0.01, 0.04, 0.08.<br>" %}
+
+{% include figure.html project=true path="Kitchen-Phong" path2="Kitchen-Dielectric" comparison=true vertical=true float=false divider=75 desc="A comparison of the Phong (top) and dielectric (bottom) models in the Kitchen scene" %}
 
 I implemented two models for Plastics, toggled with the `PlasticPhong` define.
 1. A simple Phong + Lambert model.
@@ -70,18 +81,35 @@ I implemented two models for Plastics, toggled with the `PlasticPhong` define.
 
 I came up with #2 myself, and I haven't checked whether it's fully energy-conserving (I suspect it's not), but it looks good 🙂.
 
-{% include figure.html project=true path="Plastic-Phong" path2="Plastic-Dielectric" noscale=true comparison=true vertical=true float=false desc="A comparison of the Phong (top) and dielectric (bottom) models using spheres in MaterialsScene at 32spp.<br>**Horizontal:** $$\eta$$ alternates between $$2/3$$ and $$1/2$$, and roughness is in pairs of 0.01, 0.04, 0.08.<br>" %}
-
-{% include figure.html project=true path="Kitchen-Phong" path2="Kitchen-Dielectric" comparison=true vertical=true float=false desc="A comparison of the Phong (top) and dielectric (bottom) models in the Kitchen scene" %}
-
 #### Layered
+
 {% include figure.html project=true path="Layered-Joint" noscale=true float=false desc="Conductor spheres with roughness 0.007 covered by a dielectric layer in MaterialsScene at 32spp.<br>**Top:** Covering roughness of 0 and thickness of 0, 0.1, 0.25, 0.5, 1.<br>**Bottom:** Left is reference (0 thickness), then 5 spheres with a covering thickness of 1 and increasing interior IoR values ranging from 1.25 to 2.25" %}
+
+The layered material simulates covering a material with a homogenous dielectric participating media of uniform thickness, supporting single-scattering and Beer’s Law.
 
 ### Sampling
 
 #### Importance Sampling
 
+When sampling area lights each light is weighted by its integrated power divided by the square of its distance to the shaded point ($$P/d^2$$). This reduces variance significantly, cancelling the division by $$d^2$$ in the geometry term and the radiance term in the rendering equation. This is shown well by the kitchen scene:
+
+{% include figure.html project=true path="Kitchen-UniformSampling" path2="Kitchen-PowerDistanceSampling" path3="Kitchen-PowerSampling" noscale=true comparison=true float=false dividerHeight=25 divider1=32 divider2=41 desc="A comparison of the different importance sampling methods in the Kitchen scene.<br>**Horizontal:** Left is uniform, middle is $$P/d^2$$, right is $$P$$" %}
+
+- Uniform sampling doesn't miss details from small lights, but has significantly more variance in most of the screen which is dominated by the high power window lights
+- Power-based sampling loses detail from the smaller lights near the microwave, which globally have little effect but produce a significant highlight close to them
+- Sampling by power and distance has the reduced variance from power-based sampling while maintaining most of the detail from the smaller lights
+
+If there are over 100 lights in the same, uniform sampling is used instead as the higher quality sampling method requires a linear loop (or a complicated acceleration structure which I did not have time to implement).
+
+Importance sampling for environment maps was implemented using two acceleration tables. One holds the cumulative pdfs of each row going down, and the other holds the cumulative pdfs of each row going across. These can be queried in O(log n) time using binary search.
+
+However, the implementation is currently commented out and instead uses cosine sphere sampling as a fallback, as there is a bug (or multiple..) resulting in rendering errors that I was unable to find in the time constraints.
+
 #### Multiple Importance Sampling
+
+I implemented MIS using the power heuristic $$w = \frac{p_1^2}{p_1^2 + p_2^2}$$
+
+{% include figure.html project=true path="Staircase2-NoMIS" path2="Staircase2-MIS" noscale=true comparison=true float=false desc="A comparison of the staircase2 scene at 4SPP without (left) and with (right) MIS" %}
 
 ### Optimisations
 
@@ -91,7 +119,7 @@ I came up with #2 myself, and I haven't checked whether it's fully energy-conser
 
 ### Post-processing
 
-#### Tonemapping
+#### Tone-mapping
 
 #### Denoising
 
