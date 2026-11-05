@@ -71,15 +71,15 @@ The provided SceneLoader and scenes did not include absorption parameters for Di
 
 #### Plastic
 
-{% include figure.html project=true path="Plastic-Phong" path2="Plastic-Dielectric" noscale=true comparison=true vertical=true float=false desc="A comparison of the Phong (top) and dielectric (bottom) models using spheres in MaterialsScene at 32spp.<br>**Horizontal:** $$\eta$$ alternates between $$2/3$$ and $$1/2$$, and roughness is in pairs of 0.01, 0.04, 0.08.<br>" %}
-
-{% include figure.html project=true path="Kitchen-Phong" path2="Kitchen-Dielectric" comparison=true vertical=true float=false divider=75 desc="A comparison of the Phong (top) and dielectric (bottom) models in the Kitchen scene" %}
-
 I implemented two models for Plastics, toggled with the `PlasticPhong` define.
 1. A simple Phong + Lambert model.
 2. Dielectric reflections, but replacing transmission rays with Lambert diffuse.
 
 I came up with #2 myself, and I haven't checked whether it's fully energy-conserving (I suspect it's not), but it looks good 🙂.
+
+{% include figure.html project=true path="Plastic-Phong" path2="Plastic-Dielectric" noscale=true comparison=true vertical=true float=false desc="A comparison of the Phong (top) and dielectric (bottom) models using spheres in MaterialsScene at 32spp.<br>**Horizontal:** $$\eta$$ alternates between $$2/3$$ and $$1/2$$, and roughness is in pairs of 0.01, 0.04, 0.08.<br>" %}
+
+{% include figure.html project=true path="Kitchen-Phong" path2="Kitchen-Dielectric" comparison=true vertical=true float=false divider=75 desc="A comparison of the Phong (top) and dielectric (bottom) models in the Kitchen scene" %}
 
 #### Layered
 
