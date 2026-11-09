@@ -1,9 +1,10 @@
 {%- assign num = "?" -%}
+{%- assign label = "Figure" -%}
 {%- for item in ref_tracker -%}
-  {%- assign parts = item | split: ':' -%}
-  {%- if parts[0] == include.ref -%}
-    {%- assign num = parts[1] -%}
+  {%- if item[0] == include.ref -%}
+    {%- assign num = item[2] -%}
+    {%- assign label = item[1] -%}
     {%- break -%}
   {%- endif -%}
 {%- endfor -%}
-[Figure {{num}}](#{{include.ref}})
+[{{label}} {{num}}](#{{include.ref}})

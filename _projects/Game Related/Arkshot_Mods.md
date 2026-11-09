@@ -63,7 +63,7 @@ foreach (CodeInstruction instr in maxStamina.SyncedEntry.GetValueIL())
 }
 ```
 {% endcapture %}
-{% include figure.html ref="replace-maxstamina" content=maxstam-code float=false desc="Replaces the next instance of the hard-coded literal `100f` with a read of `maxStamina`, leaving the instructions up to the read intact." %}
+{% include figure.html ref="replace-maxstamina" content=maxstam-code float=false label="Code Snippet" desc="Replaces the next instance of the hard-coded literal `100f` with a read of `maxStamina`, leaving the instructions up to the read intact." %}
 
 {% capture dash-code %}
 ```csharp
@@ -85,7 +85,10 @@ last.labels.Add(skipStaminaCheck);
 yield return last;
 ```
 {% endcapture %}
-{% include figure.html ref="replace-dash" content=dash-code float=false desc="Modifies the existing branch, which checks `stamina > 0`, with a branch that checks `dashCost <= 0 || stamina > 0`" %}
+{%- capture dash-desc -%}
+Modifies the existing branch, which checks {% include custom-highlight.html language="csharp" code="stamina ^o:>^/ ^m:0^/" %}, with a branch that checks {% include custom-highlight.html language="csharp" code="dashCost ^o:<=^/ ^m:0^/ ^o:||^/ stamina ^o:>^/ ^m:0^/" %}
+{%- endcapture -%}
+{% include figure.html ref="replace-dash" content=dash-code float=false label="Code Snippet" desc=dash-desc %}
 
 This approach is fragile to changes in the code-base, but the game has not been updated since 2020 so this is not too big a concern.
 

@@ -770,7 +770,7 @@ figure.inline
     margin-left: 2em !important;
     margin-right: max(-60% - 1em, (100vw - 29rem - 45em) / -2 - 1em) !important;
     clear: right;
-    transform: translateY(calc(-50% - 1em));
+    /* transform: translateY(calc(-50% - 1em)); */
   }
 }
 

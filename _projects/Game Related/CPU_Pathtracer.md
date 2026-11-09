@@ -20,6 +20,9 @@ CPU-based path-tracer implementing Oren-Nayar; mirrors; glass with refraction; c
 
 ## Overview
 
+### Images
+In order to save repo space and improve load times the embedded images are compressed .webp files unless otherwise mentioned. I have verified that the compressed images still convey the necessary details, even if they may not be 1:1 with the uncompressed versions. All figures can be full-screened by clicking on them (including the comparisons).
+
 ## Technical Details
 
 ### Core Loop
@@ -75,7 +78,7 @@ I implemented two models for Plastics, toggled with the `PlasticPhong` define.
 1. A simple Phong + Lambert model.
 2. Dielectric reflections, but replacing transmission rays with Lambert diffuse.
 
-I came up with #2 myself, and I haven't checked whether it's fully energy-conserving (I suspect it's not), but it looks good 🙂.
+I came up with #2 myself, and I haven't checked whether it's fully energy-conserving (I suspect it's not), but it looks pretty 🙂.
 
 {% include figure.html project=true path="Plastic-Phong" path2="Plastic-Dielectric" noscale=true comparison=true vertical=true float=false desc="A comparison of the Phong (top) and dielectric (bottom) models using spheres in MaterialsScene at 32spp.<br>**Horizontal:** $$\eta$$ alternates between $$2/3$$ and $$1/2$$, and roughness is in pairs of 0.01, 0.04, 0.08.<br>" %}
 
@@ -91,7 +94,7 @@ The layered material simulates covering a material with a homogenous dielectric 
 
 #### Importance Sampling
 
-When sampling area lights each light is weighted by its integrated power divided by the square of its distance to the shaded point ($$P/d^2$$). This reduces variance significantly, cancelling the division by $$d^2$$ in the geometry term and the radiance term in the rendering equation. This is shown well by the kitchen scene:
+When sampling area lights each light is weighted by its integrated power divided by the square of its distance to the shaded point ($$P/d^2$$). This reduces variance significantly, cancelling the emitted radiance term in the rendering equation as well as the division by $$d^2$$ in the geometry term. This is shown well by the kitchen scene:
 
 {% include figure.html project=true path="Kitchen-UniformSampling" path2="Kitchen-PowerDistanceSampling" path3="Kitchen-PowerSampling" noscale=true comparison=true float=false dividerHeight=25 divider1=32 divider2=41 desc="A comparison of the different importance sampling methods in the Kitchen scene.<br>**Horizontal:** Left is uniform, middle is $$P/d^2$$, right is $$P$$" %}
 
@@ -113,9 +116,77 @@ I implemented MIS using the power heuristic $$w = \frac{p_1^2}{p_1^2 + p_2^2}$$
 
 ### Optimisations
 
-#### Tile-based Multithreading
+#### Multithreading
+
+{% capture TaskThread %}
+```cpp
+class TaskThread
+{
+  std::jthread myThread;
+
+  std::mutex mtx;
+  std::condition_variable waitOnQueue;
+  std::condition_variable waitOnTask;
+  //std:: snipped to avoid wrapping
+  queue<function<void(stop_token)>> taskQueue;
+  std::atomic<unsigned int> tasksCompleted;
+  std::atomic<unsigned int> tasksQueued;
+
+  void loop(std::stop_token stop);
+
+public:
+
+  TaskThread();
+  ~TaskThread(); //std:: snipped to avoid wrapping
+  uint QueueTask(function<void(stop_token)> task);
+  void Join(unsigned int targetTask);
+  void Stop();
+}
+```
+{% endcapture %}
+
+{% include figure.html float="right" desc="An overview of the `TaskThread` class from `ThreadHelper.h`." content=TaskThread ref="TaskThread" label="Code Snippet" %}
+
+Multithreading was implemented with a thread pool, defined in `ThreadHelper.h`. The `TaskThread` class, detailed in {% include figure-ref.md ref="TaskThread" %}, wraps thread execution. Each `TaskThread` has a queue of tasks (`void` function pointers), and two condition variables.
+
+When a task is queued, it is pushed to the end of `taskQueue` and the `waitOnQueue` condition variable is notified. This will wake the `TaskThread` if it was previously idle. Tasks are given an `unsigned int` as an id when queued, and this is returned by the `Queue` method.
+
+When a task is completed, the `waitOnTask` condition variable is notified. Threads can wait on specific tasks to be completed by calling the {% include custom-highlight.html language="cpp" code="Join(^kt:int^/ ^nv:target^/)" %} method, which will be woken in this situation.
+
+{% capture TileThread %}
+```cpp
+std::atomic<int> tileCount = 0;
+
+for (int i = 0; i < threads.size(); i++)
+{
+    auto renderT = [&, i](std::stop_token stop)
+    {
+        unsigned int myTile;
+        while ((myTile = tileCount++) < maxTiles
+                && !stop.stop_requested())
+        {
+            renderTile(myTile, &(samplers[i]));
+        }
+    };
+    taskIDs[i] = threads[i]->QueueTask(renderT);
+}
+
+for (int i = 0; i < threads.size(); i++)
+    threads[i]->Join(taskIDs[i]);
+```
+{% endcapture %}
+
+{% include figure.html float="left" desc="The tile-based loop for pure pathtracing, located in `Renderer.h` as part of `renderMT()`." content=TileThread ref="TileThread" label="Code Snippet" %}
+
+The renderer used tile-based multithreading with a fixed tile size of 16x16 pixels. Tiles are assigned to each thread by an increment on an atomic int. This avoids the need for slower locking mechanisms and provides load-balancing between threads, at the cost of reduced locality. An overview of this can be seen in {% include figure-ref.md ref="TileThread" %}
+
+The implementation is not a complete thread pool, since there is no manager for the threads (they are instead indexed directly as part of the `threads` array), but this had no effect on the overall program as rendering is the only situation where the threads are used.
 
 #### Bounding Volume Hierarchy (BVH)
+
+I constructed scene BVHs with a binned SAH algorithm. I settled on a fixed 10 bins, as I found this performed similarly to 30 and 100+ bins in the tested scenes, while drastically reducing the time required to build the BVH. I also disregard the SAH heuristic when considering 4 or fewer nodes, instead forcibly creating leaves, as below this count the the AABB ray intersection check is unlikely to save time compared to simply checking the intersection of the 4 triangles.
+
+The BVH is constructed using an `indices` vector, which maps to the scene `triangles` vector passed in. This allows each BVHNode to simply store a pointer to the `indices` array alongside a length. However, it does necessitate that the scene objects cannot change after BVH construction. Each `BVHNode` stores an AABB which is extended to encompass all vertices of a node's triangles. The SAH heuristic is then computed for each bin along the X, Y and Z axes. The indices array is then re-arranged so that triangles on the left and right of the chosen split position are at the beginning and end of the segment being operated on.
 
 ### Post-processing
 
