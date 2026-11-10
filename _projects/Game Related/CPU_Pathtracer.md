@@ -192,7 +192,18 @@ The BVH is constructed using an `indices` vector, which maps to the scene `trian
 
 #### Tone-mapping
 
+I implemented 3 tonemappers:
+- Linear with exposure $$(L_{\text{out}} = L_{\text{in}} * 2^{\text{exposure}})$$
+- Reinhard $$(L_{\text{out}} = L_{\text{in}} / (1 + L_{\text{in}}))$$
+- Filmic $$(L_{\text{out}} = C(L_{\text{in}})/C(W))$$ where
+
+$$C(x) = \frac{x\cdot(A\cdot x+ C\cdot B) + D\cdot E}{x\cdot(A\cdot x + B) + D\cdot F}-\frac{E}{F}$$
+
+These functions are then wrapped by `tonemap()` in `Imaging.h`, which handles the averaging per sample, gamma correction and clamping.
+
 #### Denoising
+
+Denoising is implemented via the Intel® Open Image Denoise library. When enabled rays also sample the albedo and normal of the hit material. Purely specular materials pass the ray along, either reflecting (mirror) or transmitting (glass) it. This has a maximum recursion depth of 5 to avoid infinite loops.
 
 ### Alternate Light Transport
 
