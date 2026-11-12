@@ -782,7 +782,7 @@ figure.inline
   top: 0;
   left: 0;
   z-index: 99999;
-  background: #5557;
+  background: #555e;
   display: flex;
   cursor: pointer;
 
@@ -968,142 +968,319 @@ p code
   background: #00000008;
 }
 
-.img-comparison-container {
-                position: relative;
-                overflow: hidden;
-                width: fit-content;
-                cursor: pointer;
-                user-select: none;
-                touch-action: pan-y;
-            }
-            .img-comparison-container img {
-                display: block;
-                width: 100%;
-                height: auto;
-                pointer-events: none;
-            }
-            .img-comparison-container .img-comparison-top,
-            .img-comparison-container .img-comparison-mid {
-                position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                pointer-events: none;
-            }
-            /* Horizontal Mode (2-way) */
-            .img-comparison-container.horizontal:not(.three-way) .img-comparison-top {
-                clip-path: polygon(0 0, var(--divider) 0, var(--divider) 100%, 0 100%);
-            }
-            .img-comparison-container.horizontal:not(.three-way) .img-comparison-divider {
-                position: absolute;
-                top: 0;
-                bottom: 0;
-                left: var(--divider);
-                width: 3px;
-                background: white;
-                box-shadow: 0 0 3px rgba(0,0,0,0.5);
-                transform: translateX(-50%);
-                cursor: ew-resize;
-                z-index: 10;
-                touch-action: none;
-            }
-            .img-comparison-container.horizontal:not(.three-way) .img-comparison-divider::after {
-                background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline><polyline points="9 18 15 12 9 6"></polyline></svg>');
-            }
-            /* Vertical Mode (2-way) */
-            .img-comparison-container.vertical:not(.three-way) .img-comparison-top {
-                clip-path: polygon(0 0, 100% 0, 100% var(--divider), 0 var(--divider));
-            }
-            .img-comparison-container.vertical:not(.three-way) .img-comparison-divider {
-                position: absolute;
-                left: 0;
-                right: 0;
-                top: var(--divider);
-                height: 3px;
-                background: white;
-                box-shadow: 0 0 3px rgba(0,0,0,0.5);
-                transform: translateY(-50%);
-                cursor: ns-resize;
-                z-index: 10;
-                touch-action: none;
-            }
-            .img-comparison-container.vertical:not(.three-way) .img-comparison-divider::after {
-                background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline><polyline points="18 9 12 15 6 9"></polyline></svg>');
-            }
-            /* Three-Way Horizontal */
-            .img-comparison-container.horizontal.three-way .img-comparison-top {
-                clip-path: polygon(0 0, var(--divider1) 0, var(--divider1) 100%, 0 100%);
-            }
-            .img-comparison-container.horizontal.three-way .img-comparison-mid {
-                clip-path: polygon(var(--divider1) 0, var(--divider2) 0, var(--divider2) 100%, var(--divider1) 100%);
-            }
-            .img-comparison-container.horizontal.three-way .img-comparison-divider {
-                position: absolute;
-                top: 0;
-                bottom: 0;
-                width: 3px;
-                background: white;
-                box-shadow: 0 0 3px rgba(0,0,0,0.5);
-                transform: translateX(-50%);
-                cursor: ew-resize;
-                z-index: 10;
-                touch-action: none;
-            }
-            .img-comparison-container.horizontal.three-way .divider-1 { left: var(--divider1); }
-            .img-comparison-container.horizontal.three-way .divider-2 { left: var(--divider2); }
-            .img-comparison-container.horizontal.three-way .img-comparison-divider::after {
-                background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline><polyline points="9 18 15 12 9 6"></polyline></svg>');
-            }
-            /* Three-Way Vertical */
-            .img-comparison-container.vertical.three-way .img-comparison-top {
-                clip-path: polygon(0 0, 100% 0, 100% var(--divider1), 0 var(--divider1));
-            }
-            .img-comparison-container.vertical.three-way .img-comparison-mid {
-                clip-path: polygon(0 var(--divider1), 100% var(--divider1), 100% var(--divider2), 0 var(--divider2));
-            }
-            .img-comparison-container.vertical.three-way .img-comparison-divider {
-                position: absolute;
-                left: 0;
-                right: 0;
-                height: 3px;
-                background: white;
-                box-shadow: 0 0 3px rgba(0,0,0,0.5);
-                transform: translateY(-50%);
-                cursor: ns-resize;
-                z-index: 10;
-                touch-action: none;
-            }
-            .img-comparison-container.vertical.three-way .divider-1 { top: var(--divider1); }
-            .img-comparison-container.vertical.three-way .divider-2 { top: var(--divider2); }
-            .img-comparison-container.vertical.three-way .img-comparison-divider::after {
-                background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline><polyline points="18 9 12 15 6 9"></polyline></svg>');
-            }
-            /* Common Handle Styles */
-            .img-comparison-divider::after {
-                content: "";
-                position: absolute;
-                transform: translate(-50%, -50%);
-                width: 36px;
-                height: 36px;
-                background: white;
-                border: 2px solid rgba(0,0,0,0.2);
-                border-radius: 50%;
-                box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-                background-repeat: no-repeat;
-                background-position: center;
-                background-size: 14px;
-            }
+.img-comparison-container
+{
+  position: relative;
+  overflow: hidden;
+  width: fit-content;
+  cursor: pointer;
+  user-select: none;
+  touch-action: pan-y;
+}
 
-            .img-comparison-container.vertical .img-comparison-divider::after
-            {
-              top: 50%;
-              left: var(--dividerHeight);
-            }
+.img-comparison-container img
+{
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.img-comparison-container .img-comparison-top,
+.img-comparison-container .img-comparison-mid
+{
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
 
-            .img-comparison-container.horizontal .img-comparison-divider::after
-            {
-              top: var(--dividerHeight);
-              left: 50%;
-            }
+/* Horizontal Mode (2-way) */
+.img-comparison-container.horizontal:not(.three-way) .img-comparison-top
+{
+  clip-path: polygon(0 0, var(--divider) 0, var(--divider) 100%, 0 100%);
+}
+
+.img-comparison-container.horizontal:not(.three-way) .img-comparison-divider
+{
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--divider);
+  width: 3px;
+  background: white;
+  box-shadow: 0 0 3px rgba(0,0,0,0.5);
+  transform: translateX(-50%);
+  cursor: ew-resize;
+  z-index: 10;
+  touch-action: none;
+}
+
+.img-comparison-container.horizontal:not(.three-way) .img-comparison-divider::after
+{
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline><polyline points="9 18 15 12 9 6"></polyline></svg>');
+}
+
+/* Vertical Mode (2-way) */
+.img-comparison-container.vertical:not(.three-way) .img-comparison-top
+{
+  clip-path: polygon(0 0, 100% 0, 100% var(--divider), 0 var(--divider));
+}
+
+.img-comparison-container.vertical:not(.three-way) .img-comparison-divider
+{
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--divider);
+  height: 3px;
+  background: white;
+  box-shadow: 0 0 3px rgba(0,0,0,0.5);
+  transform: translateY(-50%);
+  cursor: ns-resize;
+  z-index: 10;
+  touch-action: none;
+}
+
+.img-comparison-container.vertical:not(.three-way) .img-comparison-divider::after
+{
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline><polyline points="18 9 12 15 6 9"></polyline></svg>');
+}
+
+/* Three-Way Horizontal */
+.img-comparison-container.horizontal.three-way .img-comparison-top
+{
+  clip-path: polygon(0 0, var(--divider1) 0, var(--divider1) 100%, 0 100%);
+}
+
+.img-comparison-container.horizontal.three-way .img-comparison-mid
+{
+  clip-path: polygon(var(--divider1) 0, var(--divider2) 0, var(--divider2) 100%, var(--divider1) 100%);
+}
+
+.img-comparison-container.horizontal.three-way .img-comparison-divider
+{
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: white;
+  box-shadow: 0 0 3px rgba(0,0,0,0.5);
+  transform: translateX(-50%);
+  cursor: ew-resize;
+  z-index: 10;
+  touch-action: none;
+}
+
+.img-comparison-container.horizontal.three-way .divider-1
+{
+  left: var(--divider1);
+}
+
+.img-comparison-container.horizontal.three-way .divider-2
+{
+  left: var(--divider2);
+}
+
+.img-comparison-container.horizontal.three-way .img-comparison-divider::after
+{
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline><polyline points="9 18 15 12 9 6"></polyline></svg>');
+}
+
+/* Three-Way Vertical */
+.img-comparison-container.vertical.three-way .img-comparison-top
+{
+  clip-path: polygon(0 0, 100% 0, 100% var(--divider1), 0 var(--divider1));
+}
+
+.img-comparison-container.vertical.three-way .img-comparison-mid
+{
+  clip-path: polygon(0 var(--divider1), 100% var(--divider1), 100% var(--divider2), 0 var(--divider2));
+}
+
+.img-comparison-container.vertical.three-way .img-comparison-divider
+{
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: white;
+  box-shadow: 0 0 3px rgba(0,0,0,0.5);
+  transform: translateY(-50%);
+  cursor: ns-resize;
+  z-index: 10;
+  touch-action: none;
+}
+
+.img-comparison-container.vertical.three-way .divider-1
+{
+  top: var(--divider1);
+}
+
+.img-comparison-container.vertical.three-way .divider-2
+{
+  top: var(--divider2);
+}
+
+.img-comparison-container.vertical.three-way .img-comparison-divider::after
+{
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline><polyline points="18 9 12 15 6 9"></polyline></svg>');
+}
+
+/* Common Handle Styles */
+.img-comparison-divider::after
+{
+  content: "";
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 36px;
+  background: white;
+  border: 2px solid rgba(0,0,0,0.2);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px;
+}
+
+.img-comparison-container.vertical .img-comparison-divider::after
+{
+  top: 50%;
+  left: var(--dividerHeight);
+}
+
+.img-comparison-container.horizontal .img-comparison-divider::after
+{
+  top: var(--dividerHeight);
+  left: 50%;
+}
+
+.slider-img
+{
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.inner-img-slider
+{
+  display: inline-grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+
+.figure-slider-progress
+{
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  background: #0006;
+  border-bottom-left-radius: 5px;
+  border-bottom-right-radius: 5px;
+  color: white;
+  padding: 0 5px;
+}
+
+.figure-slider-progress span
+{
+  width: 1em;
+  margin-left: -.125em;
+  margin-right: -.125em;
+  transform-origin: center center;
+  will-change: transform;
+  color: #999;
+  transition: color 0.25s ease;
+  height: 1em;
+  display: flex;
+}
+
+.figure-slider-progress .active-dot
+{
+  color: #fff;
+  transform: scale(1.2);
+}
+
+.slider-img.slider-hidden
+{
+  display: none;
+}
+
+.img-slider button
+{
+  position: absolute;
+  padding: 0;
+  border: 0;
+  align-self: center;
+  font-size: 1.5em;
+  margin: 0 1rem;
+  cursor: pointer;
+  color: #000;
+  background: white;
+  border-radius: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: .9em;
+  height: .9em;
+  border-radius: 50%;
+  transition: color 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0px 0px .2em .1em rgb(255, 255, 255);
+
+  &:hover
+  {
+    color: #666;
+    box-shadow: 0px 0px .4em .2em rgb(255, 255, 255);
+  }
+}
+
+.img-slider button:first-of-type
+{
+  left: 0;
+}
+
+.img-slider button:last-of-type
+{
+  right: 0;
+}
+
+.img-slider
+{
+  position: relative;
+  display: flex;
+}
+
+#fullscreen-figure-viewer
+{
+  .img-slider
+  {
+    width: 100%;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .img-slider button
+  {
+    font-size: 2em;
+  }
+
+  .inner-img-slider
+  {
+    max-height: 100%;
+  }
+
+  .figure-slider-progress
+  {
+    top: max(-1em, -2.5vh);
+    background: #000a;
+    border-radius: 0;
+      border-top-left-radius: 0px;
+      border-top-right-radius: 0px;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+  }
+}

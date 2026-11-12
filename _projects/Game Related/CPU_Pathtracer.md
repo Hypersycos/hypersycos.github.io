@@ -14,7 +14,31 @@ images: [{name: "Kitchen", full: true, description: "The kitchen scene, denoised
         {name: "Staircase", full: true, description: "The staircase scene, denoised at 16spp"}]
 slider-aspect: "16/9"
 use_mathjax: true
+staircaseDenoise:
+  - name: "StaircaseDenoised1SPP"
+    desc: "Staircase2 denoised output at 1spp"
+  - name: "StaircaseSamples1SPP"
+    desc: "Staircase2 noisy output at 1spp"
+  - name: "StaircaseAlbedo1SPP"
+    desc: "Staircase2 albedo input at 1spp"
+  - name: "StaircaseNormals1SPP"
+    desc: "Staircase2 normal input at 1spp"
+  - name: "StaircaseDenoised32SPP"
+    desc: "Staircase2 denoised output at 32spp"
+  - name: "StaircaseSamples32SPP"
+    desc: "Staircase2 noisy output at 32spp"
+  - name: "StaircaseAlbedo32SPP"
+    desc: "Staircase2 albedo input at 32spp"
+  - name: "StaircaseNormals32SPP"
+    desc: "Staircase2 normal input at 32spp"
 ---
+
+<style>
+img 
+{
+    image-rendering: pixelated;
+}
+</style>
 
 CPU-based path-tracer implementing Oren-Nayar; mirrors; glass with refraction; conductors and dielectrics with single-scattering GGX micro-facet; single-scattering layered BSDFs with homogenous participating media and Beer’s Law; tile-based multithreading; binned SAH BVH building; Intel Open Image Denoise; importance sampling weighted by P/d^2; multiple importance sampling; light tracing; instant radiosity.
 
@@ -184,9 +208,9 @@ The implementation is not a complete thread pool, since there is no manager for 
 
 #### Bounding Volume Hierarchy (BVH)
 
-I constructed scene BVHs with a binned SAH algorithm. I settled on a fixed 10 bins, as I found this performed similarly to 30 and 100+ bins in the tested scenes, while drastically reducing the time required to build the BVH. I also disregard the SAH heuristic when considering 4 or fewer nodes, instead forcibly creating leaves, as below this count the the AABB ray intersection check is unlikely to save time compared to simply checking the intersection of the 4 triangles.
+I constructed scene BVHs with a binned Surface Area Heuristic algorithm. I settled on a fixed 10 bins, as I found this performed similarly to 30 and 100+ bins in the tested scenes, while drastically reducing the time required to build the BVH. I also disregard the SAH evaluation when considering 4 or fewer nodes, instead forcibly creating leaves, as below this count the the AABB ray intersection check is unlikely to save time compared to simply checking the intersection of the 4 triangles.
 
-The BVH is constructed using an `indices` vector, which maps to the scene `triangles` vector passed in. This allows each BVHNode to simply store a pointer to the `indices` array alongside a length. However, it does necessitate that the scene objects cannot change after BVH construction. Each `BVHNode` stores an AABB which is extended to encompass all vertices of a node's triangles. The SAH heuristic is then computed for each bin along the X, Y and Z axes. The indices array is then re-arranged so that triangles on the left and right of the chosen split position are at the beginning and end of the segment being operated on.
+The BVH is constructed using an `indices` vector, which maps to the scene `triangles` vector passed in. This allows each `BVHNode` to simply store a pointer to the `indices` array alongside a length. However, it does necessitate that the scene objects cannot change after BVH construction. Each `BVHNode` stores an AABB which is extended to encompass all vertices of a node's triangles. The SAH cost is then computed for each bin along the X, Y and Z axes. The indices array is then re-arranged so that triangles on the left and right of the chosen split position are at the beginning and end of the segment being operated on.
 
 ### Post-processing
 
@@ -202,8 +226,9 @@ $$C(x) = \frac{x\cdot(A\cdot x+ C\cdot B) + D\cdot E}{x\cdot(A\cdot x + B) + D\c
 These functions are then wrapped by `tonemap()` in `Imaging.h`, which handles the averaging per sample, gamma correction and clamping.
 
 #### Denoising
+{% include figure.html float="right" slider=true images=page.staircaseDenoise %}
 
-Denoising is implemented via the Intel® Open Image Denoise library. When enabled rays also sample the albedo and normal of the hit material. Purely specular materials pass the ray along, either reflecting (mirror) or transmitting (glass) it. This has a maximum recursion depth of 5 to avoid infinite loops.
+Denoising is implemented via the Intel® Open Image Denoise library. When enabled rays also sample the albedo and normal of the hit material. Purely specular materials instead pass the ray along, using the fresnel blend of reflected and refracted (glass only) rays. This has a maximum depth of 5 to avoid infinite loops.
 
 ### Alternate Light Transport
 

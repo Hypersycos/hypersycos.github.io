@@ -7,8 +7,9 @@
 {% assign figure_track = figure_type | append: ": " | append: page.path | split:": " %}
 {% assign figure_tracker = figure_tracker | push: figure_track %}
 
-{% assign current_page_instances = figure_tracker | where_exp: "item", "item[0] == figure_type" | where_exp: "item", "item[1] == page.path" %}
-{% assign display_number = current_page_instances.size %}
+{% assign current_page_instances = figure_tracker | where_exp: "item", "item[1] == page.path" %}
+{% assign current_label_instances = current_page_instances | where_exp: "item", "item[0] == figure_type" %}
+{% assign display_number = current_label_instances.size %}
 
 {% if include.float == nil %}
     {% assign float = true %}
@@ -71,6 +72,11 @@
 {% endif %}
 
 <figure id="{% if include.ref %}{{ include.ref }}{% else %}fig-{{ display_number }}{% endif %}" class="{% if float %}float{% else %}inline{% endif %}{% if float-type %} {{float-type}}{% endif %}">
+    {% assign markdownd = include.desc | markdownify | strip %}
+    {% assign markdownd_end = markdownd.size | minus: 7 %}
+    {%- capture caption -%}
+    <b>{{figure_type}} {{ display_number }}: </b>{{ markdownd | slice: 3, markdownd_end }}
+    {%- endcapture -%}
     {% if include.youtube %}
         <iframe src="{{path}}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     {% elsif include.content %}
@@ -95,14 +101,52 @@
                 <div class="img-comparison-divider" onpointerdown="startComparisonDrag(event, this)" onclick="event.stopPropagation()"></div>
             {% endif %}
         </div>
+    {% elsif include.slider %}
+        <div class="img-slider">
+            <button onclick="sliderPrev(this, event)"><i class="fa-solid fa-circle-chevron-left"></i></button>
+            <div class="inner-img-slider" onclick="fullscreenFigure(event, this.parentNode)">
+                <div class="figure-slider-progress" onclick="event.stopPropagation()">
+                {% for img in include.images %}
+                    <span{% if forloop.first %} class="active-dot"{% endif %}>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" 
+                                class="bi {% if img.youtube %}bi-play-fill{% else %}bi-dot{% endif %}" 
+                                viewBox="0 0 16 16" data-index="{{ forloop.index0 }}">
+                            <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"></path>
+                        </svg>
+                    </span>
+                {% endfor %}
+                </div>
+                {% assign filename = page.path | split: '/' | last | split: '.' | first %}
+                {% assign img_path = "/public/images/projects/" | append: filename | append: "/" %}
+                {% assign caption_start = caption %}
+                {% for file in include.images %}
+                    {% if file.path %}
+                        <img src={{ file.path }}>
+                    {% elsif file.name %}
+                        {% if file.name contains "." %}
+                            {% assign src = img_path | append: file.name | relative_url %}
+                        {% else %}
+                            {% assign src = img_path | append: file.name | append: ".webp" | relative_url %}
+                        {% endif %}
+                        {% assign markdownd = file.desc | markdownify | strip %}
+                        {% assign markdownd_end = markdownd.size | minus: 7 %}
+                        {% assign slider_caption = markdownd | slice: 3, markdownd_end %}
+                        {% assign slider_caption = caption_start | append: slider_caption %}
+                        <img class="slider-img slider-{% if forloop.first %}active{% else %}hidden{% endif %}" src="{{ src }}" data-desc="{{ slider_caption }}">
+                    {% endif %}
+                    {% if forloop.first %}
+                        {% assign caption = slider_caption %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <button onclick="sliderNext(this, event)"><i class="fa-solid fa-circle-chevron-right"></i></button>
+        </div>
     {% else %}
         <img {% if include.noscale %}class="noscale"{% endif %} onclick="fullscreenFigure(event, this)" src="{{ path }}" alt="{{ include.alt | default: include.desc }}">
     {% endif %}
-    {% assign markdownd = include.desc | markdownify | strip %}
-    {% assign markdownd_end = markdownd.size | minus: 7 %}
-    <figcaption><b>{{figure_type}} {{ display_number }}: </b>{{ markdownd | slice: 3, markdownd_end }}</figcaption>
+    <figcaption>{{caption}}</figcaption>
 </figure>
-{% if display_number == 1 %}
+{% if current_page_instances.size == 1 %}
 <div onclick="fullscreenFigure(event, null)" id="fullscreen-figure-viewer" class="no-display">
     <figure>
     </figure>
@@ -132,6 +176,8 @@
             fig.innerHTML = figure.parentElement.innerHTML;
             fullViewer.classList.remove("no-display");
             current = figure;
+            fig.querySelector("figcaption").onclick = (event) => event.stopPropagation();
+            fig.querySelector("figcaption").style.cursor = "text";
         }
     }
 
@@ -219,6 +265,76 @@
         activeDivider = null;
         window.removeEventListener('pointermove', onComparisonMove);
         window.removeEventListener('pointerup', onComparisonUp);
+    }
+
+    function sliderNext(button, event)
+    {
+        let img_divs = [button.parentElement.querySelector(".inner-img-slider")];
+        let progress_divs = [img_divs[0].querySelector(".figure-slider-progress")];
+        if (current)
+        {
+            img_divs.push(current.querySelector(".inner-img-slider"));
+            progress_divs.push(current.querySelector(".figure-slider-progress"));
+        }
+        for (i = 1; i < img_divs[0].childElementCount; i++)
+        {
+            if (img_divs[0].children[i].classList.contains("slider-active"))
+            {
+                img_divs.forEach(div => div.children[i].classList.remove("slider-active"));
+                img_divs.forEach(div => div.children[i].classList.add("slider-hidden"));
+                progress_divs.forEach(div => div.children[i-1].classList.remove("active-dot"));
+                break;
+            }
+        }
+
+        i++;
+        if (i >= img_divs[0].childElementCount)
+            i = 1;
+
+        img_divs.forEach(div => div.children[i].classList.add("slider-active"));
+        img_divs.forEach(div => div.children[i].classList.remove("slider-hidden"));
+        progress_divs.forEach(div => div.children[i-1].classList.add("active-dot"));
+
+        img_divs.forEach((div) => {
+            let caption = div.parentElement.parentElement.querySelector("figcaption");
+            caption.innerHTML = div.children[i].dataset["desc"];
+        });
+        event.stopPropagation();
+    }
+
+    function sliderPrev(button, event)
+    {
+        let img_divs = [button.parentElement.querySelector(".inner-img-slider")];
+        let progress_divs = [img_divs[0].querySelector(".figure-slider-progress")];
+        if (current)
+        {
+            img_divs.push(current.querySelector(".inner-img-slider"));
+            progress_divs.push(current.querySelector(".figure-slider-progress"));
+        }
+        for (i = 1; i < img_divs[0].childElementCount; i++)
+        {
+            if (img_divs[0].children[i].classList.contains("slider-active"))
+            {
+                img_divs.forEach(div => div.children[i].classList.remove("slider-active"));
+                img_divs.forEach(div => div.children[i].classList.add("slider-hidden"));
+                progress_divs.forEach(div => div.children[i-1].classList.remove("active-dot"));
+                break;
+            }
+        }
+
+        i--;
+        if (i < 1)
+            i = progress_divs[0].childElementCount;
+
+        img_divs.forEach(div => div.children[i].classList.add("slider-active"));
+        img_divs.forEach(div => div.children[i].classList.remove("slider-hidden"));
+        progress_divs.forEach(div => div.children[i-1].classList.add("active-dot"));
+
+        img_divs.forEach((div) => {
+            let caption = div.parentElement.parentElement.querySelector("figcaption");
+            caption.innerHTML = div.children[i].dataset["desc"];
+        });
+        event.stopPropagation();
     }
 </script>
 {% endif %}
