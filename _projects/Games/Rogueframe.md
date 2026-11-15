@@ -11,6 +11,7 @@ images: [{name: "Gameplay.webp", preview: true, description: "Screenshot of game
          {name: "Wrinkly.webp", description: "An extended generation of the 'Wrinkly' map type"},
          {name: "Islands.webp", description: "An extended generation of the 'Islands' map type"}]
 toc: true
+project_tags: {group: 1, motivation: "Self-Started"}
 ---
 ## Overview
 
@@ -111,11 +112,11 @@ completing at the focus point determined by a raycast.
 Pathfinding and collision both use in-built Unity packages. The AI was implemented via customisable 
 state machines, defined in SimpleMeleeState and SimpleProjectileState.
 
-## Reflections
+<!-- ## Reflections
 
 ### What I Learned
 
 ### What I'd Do Differently
 
 - Some systems too encapsulated (e.g. health)
-    - Difficulty with networking
+    - Difficulty with networking -->

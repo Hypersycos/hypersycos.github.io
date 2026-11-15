@@ -8,6 +8,8 @@ languages: [Python]
 skills: [Networking]
 description: "A fully networked game of Noughts and Crosses, played with sub-grids of Noughts and Crosses."
 images: [{name: "MEGANAUGHTSANDCROSSES"}]
+placeholder: true
+project_tags: {group: 1, motivation: "Self-Started"}
 ---
 
 ## Overview

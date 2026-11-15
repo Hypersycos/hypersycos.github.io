@@ -9,6 +9,7 @@ languages: [C++]
 skills: []
 description: "Survive a ramping onslaught for 2 minutes by collecting power-ups that heal you and empower your attacks. Get more points by killing enemies!"
 images: [{name: "Vampire_Survivors-like"}]
+project_tags: {group: 1, motivation: "Coursework"}
 ---
 ## Overview
 
@@ -68,7 +69,7 @@ position.
 scoring etc. They use `EnemyFactory` to spawn enemies. There are commented out defines in `Player.h` and
 `Canvas.h`, which allow for GodMode and rendering beyond the screen borders
 
-### Camera and Rendering
+<!-- ### Camera and Rendering
 
 #### UI
 
@@ -84,4 +85,4 @@ scoring etc. They use `EnemyFactory` to spawn enemies. There are commented out d
 
 ### What I Learned
 
-### What I'd Do Differently
+### What I'd Do Differently -->

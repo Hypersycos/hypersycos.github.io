@@ -13,6 +13,8 @@ images: [{name: "Menu", description: "The main menu", full: true},
          {name: "Shop", description: "The shop UI", full: true},
          {name: "Combat", description: "An example of combat", full: true}]
 slider-aspect: "1.8"
+placeholder: true
+project_tags: {group: 3, motivation: "Extended Jam"}
 ---
 
 ## Overview

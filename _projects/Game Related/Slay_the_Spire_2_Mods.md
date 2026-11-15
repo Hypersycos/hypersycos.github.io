@@ -17,6 +17,7 @@ images: [{name: "Modified_Menu", description: "The modded main menu, displaying 
          {name: "Singleplayer_Continue", description: "The modded singleplayer continue menu"},
          {name: "Singleplayer_Abandon", description: "The modded singleplayer abandon menu"},
          {name: "Multiplayer_Continue", description: "The modded multiplayer continue menu"}]
+project_tags: {group: 1, motivation: "Self-Started"}
 ---
 
 ## Overview

@@ -4,6 +4,7 @@
 {% assign ordered = page.ordered | default: false %}
 {% assign flat_toc = page.flat_toc | default: false %}
 {% assign h_min = page.toc_min | default: 1 %}
+{% assign collapsible_start = page.toc_collapsible %}
 {% assign h_max = page.toc_max | default: 6 %}
 {% assign header = include.header | default: "Contents" %}
 <div {% if float %}class="floating-toc" {% endif %}>
@@ -13,5 +14,94 @@
     </nav>
     {% if collapsible %}
         {% include collapsible-toc-js.html %}
+    {% endif %}
+    {% if collapsible_start %}
+        <script>
+            function remToPx(remValue) {
+                // Get the computed font size of the <html> element (usually 16px)
+                const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+                return remValue * rootFontSize;
+            }
+
+            document.addEventListener("DOMContentLoaded", () => {
+                const tocNav = document.querySelector('#inline_toc');
+
+                const evaluateTocFit = () => {
+                    // 1. Temporarily force measuring mode FIRST so we can inspect true collapsed vs expanded
+                    // (Turn off transitions via CSS when .measuring is present)
+                    tocNav.classList.add('measuring');
+                    tocNav.classList.remove('auto-expanded', 'accordion-mode');
+
+                    // Force a layout recalculation (reflow) so the browser registers the open state immediately
+                    void tocNav.offsetHeight; 
+
+                    const availableHeight = window.innerHeight - remToPx(1.875 + 1 + 1 + 12);
+                    
+                    console.log("forced expanded height (scrollHeight): " + tocNav.scrollHeight);
+                    console.log("container height: " + tocNav.parentElement.clientHeight);
+
+                    const measuredHeight = tocNav.scrollHeight;
+                    const hasOverflow = measuredHeight + 10 > availableHeight;
+                    
+                    // Remove measuring class before applying final state
+                    tocNav.classList.remove('measuring');
+
+                    if (!hasOverflow) {
+                        // It fits! Auto-expand everything
+                        tocNav.classList.add('auto-expanded');
+                        tocNav.classList.remove('accordion-mode');
+                        console.log("Result: Fits! Auto-expanded.");
+                    } else {
+                        // Too tall for this screen — enable accordion mode
+                        tocNav.classList.add('accordion-mode');
+                        tocNav.classList.remove('auto-expanded');
+                        console.log("Result: Too tall. Accordion mode enabled.");
+                    }
+                };
+
+                // Initialize accordion structure (buttons, etc.) once
+                setupAccordion();
+
+                // Run initial check
+                evaluateTocFit();
+
+                // Re-evaluate if the user resizes their browser window
+                let resizeTimer;
+                window.addEventListener('resize', () => {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(evaluateTocFit, 100);
+                });
+            });
+
+            function setupAccordion()
+            {
+                const parentItems = document.querySelectorAll('.collapsible-toc .toc_item{{collapsible_start}}');
+
+                parentItems.forEach(item => {
+                    const subMenu = item.querySelector('.toc_menu{{collapsible_start}}');
+                    
+                    if (subMenu)
+                    {
+                        const toggleBtn = document.createElement('button');
+                        toggleBtn.className = 'toc-toggle';
+                        toggleBtn.setAttribute('aria-expanded', 'false');
+                        toggleBtn.setAttribute('aria-label', 'Toggle subsections');
+                        toggleBtn.innerHTML = '<i class="fa-solid fa-caret-right"></i>'; // Clean right-pointing triangle
+
+                        // Insert the button right before the <a> tag (or after, depending on preference)
+                        const link = item.querySelector('a');
+                        item.insertBefore(toggleBtn, link);
+                        item.classList.add("collapsible");
+                        subMenu.classList.add("collapsible_menu");
+
+                        toggleBtn.addEventListener('click', (e) => {
+                            e.stopPropagation(); // Prevent triggering parent TOC collapse
+                            const isExpanded = item.classList.toggle('is-open');
+                            toggleBtn.setAttribute('aria-expanded', isExpanded);
+                        });
+                    }
+                });
+            }
+        </script>
     {% endif %}
 </div>

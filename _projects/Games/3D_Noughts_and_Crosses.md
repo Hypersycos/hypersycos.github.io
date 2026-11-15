@@ -8,6 +8,8 @@ languages: [Python]
 skills: [3D Maths]
 description: "2+ player Noughts and Crosses in 3D."
 images: [{name: "3D_Noughts_and_Crosses"}]
+placeholder: true
+project_tags: {group: 1, motivation: "Self-Started"}
 ---
 
 ## Overview

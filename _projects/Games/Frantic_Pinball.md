@@ -12,6 +12,8 @@ description: "A 1v1 mash-up of Pinball and Air Hockey, with various arcade-y fea
 images: [{name: "Menu.webp", description: "The main menu"},
         {name: "Split.webp", description: "The \"split\" mode, where players compete for the highest score", preview: true},
         {name: "Joint.webp", description: "The \"joint\" mode, where players duel to the last life"}]
+placeholder: true
+project_tags: {group: 1, motivation: "Game Jam"}
 ---
 
 ## Overview

@@ -1,121 +1,117 @@
 ---
-layout: default
+layout: page
 ---
-<div class="page">
-    <a href="{{ "/projects" | relative_url }}" class="page-back">&lt; Back</a>
-    <h1 class="page-title">{{ page.title }}</h1>
-    {% if page.hidedate %}
+{% if page.hidedate %}
+{% else %}
+<span class="post-date">{{ page.date | date_to_string | split: " " | slice: 1, 2 | join: " " }}</span>
+{% endif %}
+
+{% assign filename = page.path | split: '/' | last | split: '.' | first %}
+{% assign img_path = "/public/images/projects/" | append: filename | append: "/" | relative_url %}
+
+<div class="project-links">
+    {% if page.named_links %}
+        {% assign links = page.named_links %}
     {% else %}
-    <span class="post-date">{{ page.date | date_to_string | split: " " | slice: 1, 2 | join: " " }}</span>
+        {% assign links = page.links %}
     {% endif %}
-
-    {% assign filename = page.path | split: '/' | last | split: '.' | first %}
-    {% assign img_path = "/public/images/projects/" | append: filename | append: "/" | relative_url %}
-
-    <div class="project-links">
-        {% if page.named_links %}
-            {% assign links = page.named_links %}
+    {% for link in links %}
+        {% if link.type %}
+            {% assign type = link.type %}
+            {% assign url = link.url %}
+            {% assign text = link.name %}
         {% else %}
-            {% assign links = page.links %}
+            {% assign type = link[0] %}
+            {% assign url = link[1] %}
+            {% assign text = link[0] %}
         {% endif %}
-        {% for link in links %}
-            {% if link.type %}
-                {% assign type = link.type %}
-                {% assign url = link.url %}
-                {% assign text = link.name %}
-            {% else %}
-                {% assign type = link[0] %}
-                {% assign url = link[1] %}
-                {% assign text = link[0] %}
-            {% endif %}
-            {% if type == "GitHub" %}
-                {% capture extra %}<i class="bi bi-github"></i>{% endcapture %}
-            {% elsif "Itch.io,Nexus Mods" contains type %}
-                {% capture extra %}<div class="{{type | slugify: 'latin'}}"></div>{% endcapture %}
-            {% endif %}
-            <a href="{{url}}">{% if extra %}{{extra}} {% endif %}{{text}}</a>
+        {% if type == "GitHub" %}
+            {% capture extra %}<i class="bi bi-github"></i>{% endcapture %}
+        {% elsif "Itch.io,Nexus Mods" contains type %}
+            {% capture extra %}<div class="{{type | slugify: 'latin'}}"></div>{% endcapture %}
+        {% endif %}
+        <a href="{{url}}">{% if extra %}{{extra}} {% endif %}{{text}}</a>
+    {% endfor %}
+</div>
+
+{% assign ordered_images = page.images | where_exp:"file", "file.order != nil" %}
+{% if ordered_images != nil %}
+    {% assign ordered_images = ordered_images | sort: "order" %}
+{% else %}
+    {% assign ordered_images = "" | split: "," %}
+{% endif %}
+{% assign unordered_images = page.images | where_exp: "file", "file.order == nil" %}
+{% if unordered_images == nil %}
+    {% assign unordered_images = "" | split: "," %}
+{% endif %}
+{% assign images = ordered_images | concat: unordered_images %}
+{% assign image_count = images.size %}
+
+{% if image_count > 0 %}
+<div id="outer-images" class="project-images" onclick="null">
+    <div class="spacer"></div>
+        {% if image_count > 1 %}
+            <button onclick="prev(event)"><i class="fa-solid fa-circle-chevron-left"></i></button>
+        {% endif %}
+        <div id="inner-images" onclick="toggleFullscreen(event)"{% if page.slider-aspect %}style="--aspect: {{page.slider-aspect}}" {% endif %}>
+        {% if image_count > 1 %}
+            <div class="slider-progress">
+            {% for img in images %}
+                <span{% if forloop.first %} class="active-dot"{% endif %}>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" 
+                            class="bi {% if img.youtube %}bi-play-fill{% else %}bi-dot{% endif%}" 
+                            viewBox="0 0 16 16" data-index="{{ forloop.index0 }}">
+                    {% if img.youtube %}
+                        <path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path>
+                    {% else %}
+                        <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"></path>
+                    {% endif %}
+                    </svg>
+                </span>
+            {% endfor %}
+            </div>
+        {% endif %}
+        {% for file in images %}
+            <div class="{% if forloop.first %}active-slider-img{% else %}exit-left-slider-img{% endif %}">
+                {% if file.youtube %}
+                    <iframe src="https://www.youtube.com/embed/{{file.youtube}}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                {% elsif file.path %}
+                    <img src={{ file.path }}>
+                {% elsif file.name %}
+                    {% if file.name contains "." %}
+                        {% assign src = img_path | append: file.name %}
+                    {% else %}
+                        {% assign src = img_path | append: file.name | append: ".webp" %}
+                    {% endif %}
+                    <img src="{{ src }}"{% if file.full or page.slider-full and file.full == nil %}class="full"{% endif %}>
+                {% endif %}
+                {% if file.description %}
+                <p class="slider-description">{{file.description}}</p>
+                {% endif %}
+            </div>
         {% endfor %}
     </div>
-    
-    {% assign ordered_images = page.images | where_exp:"file", "file.order != nil" %}
-    {% if ordered_images != nil %}
-        {% assign ordered_images = ordered_images | sort: "order" %}
-    {% else %}
-        {% assign ordered_images = "" | split: "," %}
+    {% if image_count > 1 %}
+        <button onclick="next(event)"><i class="fa-solid fa-circle-chevron-right"></i></button>
     {% endif %}
-    {% assign unordered_images = page.images | where_exp: "file", "file.order == nil" %}
-    {% if unordered_images == nil %}
-        {% assign unordered_images = "" | split: "," %}
-    {% endif %}
-    {% assign images = ordered_images | concat: unordered_images %}
-    {% assign image_count = images.size %}
-
-    {% if image_count > 0 %}
-    <div id="outer-images" class="project-images" onclick="null">
-        <div class="spacer"></div>
-            {% if image_count > 1 %}
-                <button onclick="prev(event)"><i class="fa-solid fa-circle-chevron-left"></i></button>
-            {% endif %}
-            <div id="inner-images" onclick="toggleFullscreen(event)"{% if page.slider-aspect %}style="--aspect: {{page.slider-aspect}}" {% endif %}>
-            {% if image_count > 1 %}
-                <div class="slider-progress">
-                {% for img in images %}
-                    <span{% if forloop.first %} class="active-dot"{% endif %}>
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" 
-                                class="bi {% if img.youtube %}bi-play-fill{% else %}bi-dot{% endif%}" 
-                                viewBox="0 0 16 16" data-index="{{ forloop.index0 }}">
-                        {% if img.youtube %}
-                            <path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path>
-                        {% else %}
-                            <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"></path>
-                        {% endif %}
-                        </svg>
-                    </span>
-                {% endfor %}
-                </div>
-            {% endif %}
-            {% for file in images %}
-                <div class="{% if forloop.first %}active-slider-img{% else %}exit-left-slider-img{% endif %}">
-                    {% if file.youtube %}
-                        <iframe src="https://www.youtube.com/embed/{{file.youtube}}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                    {% elsif file.path %}
-                        <img src={{ file.path }}>
-                    {% elsif file.name %}
-                        {% if file.name contains "." %}
-                            {% assign src = img_path | append: file.name %}
-                        {% else %}
-                            {% assign src = img_path | append: file.name | append: ".webp" %}
-                        {% endif %}
-                        <img src="{{ src }}"{% if file.full or page.slider-full and file.full == nil %}class="full"{% endif %}>
-                    {% endif %}
-                    {% if file.description %}
-                    <p class="slider-description">{{file.description}}</p>
-                    {% endif %}
-                </div>
-            {% endfor %}
-        </div>
-        {% if image_count > 1 %}
-            <button onclick="next(event)"><i class="fa-solid fa-circle-chevron-right"></i></button>
-        {% endif %}
-        <div class="spacer"></div>
-    </div>
-    {% endif %}
-    <p class="project-skill">Languages: {{ page.languages | join: ", " }}</p>
-    <p class="project-skill">Technologies: {{ page.technologies | join: ", " }}</p>
-    <p class="project-skill">Skills: {{ page.skills | join: ", " }}</p>
-
-    {% assign stripped_content = content | strip_newlines %}
-
-    {% if stripped_content == "" %}
-    <h2>Summary</h2>
-    {{ page.description | markdownify }}
-    {% else %}
-    {% if page.toc %}
-    {% include outer-toc.html content=content %}
-    {% endif %}
-    {{ content }}
-    {% endif %}
+    <div class="spacer"></div>
 </div>
+{% endif %}
+<p class="project-skill">Languages: {{ page.languages | join: ", " }}</p>
+<p class="project-skill">Technologies: {{ page.technologies | join: ", " }}</p>
+<p class="project-skill">Skills: {{ page.skills | join: ", " }}</p>
+
+{% assign stripped_content = content | strip_newlines %}
+
+{% if stripped_content == "" or page.placeholder %}
+<h2>Summary</h2>
+{{ page.description | markdownify }}
+{% else %}
+{% if page.toc %}
+{% include outer-toc.html content=content %}
+{% endif %}
+{{ content }}
+{% endif %}
 
 {% if image_count > 0 %}
 <script>

@@ -3,13 +3,49 @@ layout: post-with-contents
 title: Valkyr Rework
 date: 2025-05-11
 toc_max: 3
+toc_collapsible: 2
 ---
 
+## What is Valkyr?
+
+Valkyr is Warframe's original Berserker. Since writing this document, she has been officially reworked. I comment on this [at the end](#official-rework), but otherwise the document is written in the present tense referring to the pre-rework version. She had:
+- 370 **Health**
+- 185 **Shields**,
+- 630 (735 on the Prime) **Armor**
+- 100 (175 on the Prime) **Max Energy**
+
+Her abilities were:
+
+### Passive
+Valkyr is immune to hard landings (a forced animation played when falling from too high)
+
+### Ripline
+Spend 25 energy to fire a projectile hook at the reticle. If it hits terrain, Valkyr pulls herself towards the impact. If it hits an ally, they are pulled to Valkyr's location. If it hits an enemy, they are pulled to Valkyr and sent flying behind her in a ragdolled state.
+
+The augment was "Swing Line", which upon cast made the next 4 casts of Ripline free while airborne.
+
+### Warcry
+Spend 50 energy to applies a Melee attack speed and Armor buff to herself and all allies within 25m for 15s, while slowing all enemies within the same radius. The ability was not recastable while the buffs were active.
+
+The augment was "Endless War", which increases the current duration for every melee final blow Valkyr gets.
+
+### Paralysis
+Spend 5 energy and 33% of her current shields to apply a short stun, knockback and damage to enemies within 10m. The damage is based on the shields expended.
+
+The augment was "Prolonged Paralysis", which massively increased the duration of the stun.
+
+### Hysteria
+Spend 25 energy and an additional 2.5 energy per second to channel Valkyr's exalted claws as a melee weapon. These claws deal very high damage with low range, and heal her for 5% of the damage dealt. While her claws are out, Valkyr takes no damage or status effects. 7.5% of the damage taken is stored in a pool, and if there are any enemies within 5m of her when Hysteria is deactivated she will take this damage in full, bypassing shield gating. Hysteria's energy drain increases by 2.5/s every 10 seconds, up to a maximum of 15/s.
+
+Hysteria had two augments:
+- Enraged: Hysteria costs 50 energy, but has no drain and instead lasts up to 15s, with a matching cooldown on completion. It also gains a damage and critical chance buff.
+- Hysterial Assault: Holding the aim button then attacking while in Hysteria allows Valkyr to leap onto targets up to 50m away.
+
 ## What are Valkyr's problems?
- - Ripline does nothing except memes
- - Warcry is strong, but a bit ridiculous at high strength. It also can't refresh to get missed allies
- - Paralysis with the augment is good but slow, and worthless without
- - Hysteria sacrifices usability for immunity
+ - Ripline no longer serves any purpose besides it being funny to pull your friends or yeet an enemy
+ - Warcry is strong, but the animations look silly at high strength. It also can't refresh to get missed allies
+ - Paralysis with the augment is good but slow, and without the augment it's essentially worthless
+ - Hysteria sacrifices usability for immunity. The energy cost and backlash are intended to disincentivise permanent uptime, but they're bypassable and simply feel bad
  
 Valkyr's base stats also aren't particularly impressive anymore, so with Warcry and Hysteria being her only tanking sources her ability to tank is very all or nothing
 
@@ -33,12 +69,12 @@ I aim to have Valkyr occupy a "Berserker" theme. Some overlap with Voruna & Garu
 - Scales linearly from 0-100%, able to "overcharge" past 100% at a reduced rate
 - Rage is charged primarily by incoming damage
     - Based on incoming damage before resistances, to avoid anti-synergy with ally DR and shield gating
-- Melee kills also charge it
+- Melee kills also charge it, to facilitate situations where all enemies are CCed
 - Rage has a constant drain, increasing with current rage % and time since last taking damage
 
 Valkyr keeps her old passive: "Valkyr is nimble, able to recover from Knockdowns 50% faster and is immune to Hard Landings, landing with no touchdown delay."
 
-### New augment: Boundful Rage
+### New Augment: Boundful Rage
 - Gain Energy from increasing Rage
 - Alternative to Rage mod
 
@@ -77,7 +113,7 @@ Valkyr keeps her old passive: "Valkyr is nimble, able to recover from Knockdowns
 **RANGE:** Seek range\
 **DURATION:** Stun Duration
 
- - tap-cast releases seeking riplines in an AoE when hitting an enemy (similar to ensnare).
+ - tap-cast releases seeking riplines in an AoE when hitting an enemy, grouping enemies around the initial target.
  - enemies pulled are stunned, dealing a smaller % of damage to themselves and the main target
  - tap-cast no longer gets decreased energy cost from combo when hitting an enemy
 	
@@ -94,13 +130,13 @@ Valkyr keeps her old passive: "Valkyr is nimble, able to recover from Knockdowns
 **DURATION:** Buff Duration, Aura duration\
 **RANGE:** Buff & DR Radius
 
-### Buffs (scaling with rage, 0-100% values shown):
+### Buffs<span class="toc-hidden"> (scaling with rage, 0-100% values shown)</span>
 - 20%-40% Melee Attack Speed (Previously 50%)
 - 30%-60% Melee Damage
 - Armour buff removed
 - Now recastable
 
-### As an aura:
+### As an aura
 - Buff application lingers for 3s
     - Allows to catch an ally after cast if you just missed them
 
@@ -108,15 +144,15 @@ Valkyr keeps her old passive: "Valkyr is nimble, able to recover from Knockdowns
     - Increases Valkyr's threat level
     - Provides all allies within 25m of Valkyr with 35% (max 75%) DR. The damage blocked by Warcry is dealt to Valkyr instead.
 
-### Augment:
+### Augment
 - Keep current effects
 - Re-apply aura is refreshed on kill
 
-### Helminth:
+### Helminth
 - Helminth can assume 50% rage. The AS lines up with the current nerfed helminth, and the melee damage is unlikely to be overpowering. With Roar and Wrathful Advance existing I don't think this is in any danger of overshadowing other buffs.
 
 
-## Relent (Replaces Paralysis):
+## Relent (Replaces Paralysis)
 
 > I couldn't really see a way of salvaging Paralysis now that Rip Line provides all the benefits it ever could.
     
@@ -144,12 +180,12 @@ Consumes 20% of current rage on cast.
 
 > This first augment is intended to allow Valkyr to work better with guns, for those who would prefer to not be locked to melee with her.
 
-#### New Augment:
+#### New Augment
  - Healing at max health is converted back to rage. Cannot provide more than Relent consumed.
  - All effects have double the duration, and no longer decrease with time. However, they have half the base effectiveness (and DR is capped at 90%)
  - Recasting while Relent is active adds the remaining healing to the new cast. If the new buffs would have lower values than the previous ones, Relent instead scales from the old value to the new one over its duration.
  
-#### New Augment:
+#### New Augment
 
 > This augment leans into Warcry's team support, allowing Relent to also help Valkyr's team
 
@@ -212,7 +248,7 @@ Consumes 20% of current rage on cast.
 
 ### Stance changes
 
-> These changes are intended to keep spin2win powerful, but make it feel less like you are losing out by not destroying your hands spamming it.
+> These changes are intended to keep her spin2win attack powerful, but make it feel less like you are losing out by not destroying your hands spamming it.
 
  - Increase multipliers on some of the normal hits to bring it more in-line with standard stances.
  - The damage per slide attack hit is also reduced to 125%, rather than 300%. This leaves it more effective than the normal combos, but only by a bit.
@@ -221,13 +257,13 @@ Consumes 20% of current rage on cast.
  
 ### Augments
 
-#### New Augment (replaces Hysterical Assault):
+#### New Augment<span class="toc-hidden"> (replaces Hysterical Assault)</span>
 **STRENGTH:** Extra Rage generation
 
  - Blocking during Hysteria increases rage generation by 2x
  - Heavy Attacks apply all rage bonuses at double the effectiveness, but consume 5% of current rage.
 
-#### Enraged:
+#### Enraged
 **STRENGTH:** Melee Crit boost, Status Chance\
 **DURATION:** Cooldown Reductions
 
@@ -237,3 +273,72 @@ Consumes 20% of current rage on cast.
     - not within the first second, to avoid accidental cast->uncast from spamming
  - Damage bonus removed, replaced with 300% status chance bonus
  - Weakpoint kills reduce the cooldown by 0.5s, melee kills by 0.25s
+
+## Official Rework
+
+In Update 39.0 on the 25th of June 2025 Valkyr received an official rework.
+
+### Changes
+
+**Health** increased to 750 from 370
+**Armor** increased from 630/735 to 855/1000 (Base/Prime)
+
+#### Passive
+On top of her existing passive, Valkyr has a new resource: "Rage":
+- Valkyr accumulates Rage when killing or hitting enemies with a melee.
+- Rage increases her Melee Damage up to 300%.
+- If Valkyr would die with more than 150% Rage, she instead loses all her rage and becomes invulnerable for 5 seconds.
+
+#### Rip Line
+- Rip Line's mobility was improved with increased fluidity and speed
+- Hitting an enemy instead pulls Valkyr towards that enemy and pulls in all enemies within 9m to them, after which Valkyr will automatically melee attack.
+- Can no longer target allies
+
+The augment's activation was removed, instead allowing Rip Line to always be free while airborne.
+
+#### Warcry
+- Base duration increased from 15s to 20s
+- Applies to allies within affinity range (50m) instead of a moddable 25m
+- Can be recast, and re-applies to allies that re-enter range
+
+#### Paralysis
+- Applies 50% melee damage vulnerability to affected enemies
+- Slows affected enemies by 30%
+- Costs 25 energy instead of 5, but no longer consumes shields
+
+#### Hysteria
+- No longer makes Valkyr invulnerable and no longer has a backlash mechanic, instead triples the Armor bonus from Warcry
+- Valkyr is still immune to status effects
+- Energy drain no longer increases, is instead just a flat 5/s
+- Lifesteal was replaced with 100 Health gained per hit
+- Range was increased from 1.7m to 2.15m
+- Damage of combos were significantly increased, and the damage distribution was changed to be better
+
+Enraged gained larger stat bonuses.
+
+### Comparison
+
+I think my rework is broadly similar to the official rework, though mine had more of a juggernaut-y tank flavour, whereas the official rework focuses more on offense.
+
+#### Similarities
+
+- Both improved her base tanking stats and removed invulnerability from Hysteria, to facilitate a more interactive survival loop
+- Both introduced a "Rage" passive which rewards her for enemy interactions with increased offensive output
+- Both added grouping functionality to rip line, giving it utility that matches modern warframe's density requirements
+
+#### Differences
+
+- My "Rage" passive was primarily charged by taking damage, whereas the official rework mainly charges it through kills
+> This difference is in part due to a different thematic approach, but the official rework's variant also handles degenerate situations such as all enemies being crowd controlled better
+- I moved Hysteria's healing to Relent, while the official rework replaced it with a flat heal on hit
+- I replaced Paralysis entirely with temporary buffs, while the official rework gave it a damage buff and some crowd control
+> - I think this was in part due to a reluctance to replace the ability since that would require new animations and art.
+> - The reworked Paralysis was not received too well by the community:
+>   - the rework already gives Valkyr more than enough damage
+>   - its range is low, requiring spam to be effective
+>   - the crowd control is not significant
+>   - the augment is redundant with the new grouping on Rip Line.
+> - In this sense I think my change was better, though more high effort. Relent provides more decision making and intentionality, and enables other forms of interaction
+- I maintained the feeling of being "too angry to die" with my adaptive damage mitigation in Hysteria, while the official rework replaced it with a form of invulnerability-gating
+> The official rework is *much* simpler to understand compared to my adaptive mitigation, while scaling just as well if not better with enemy damage. While I think my variant is more interesting, Warframe is notorious for not explaining mechanics to players - so perhaps simpler is better
+- The official rework doesn't have any of my "hit a guy with another guy" mechanics. The ripline variant is not compatible as the underlying functionality of pulling an enemy was removed, though it could be made into an augment. The variant in Hysteria is completely compatible, and would (in my opinion) be a fun improvement.

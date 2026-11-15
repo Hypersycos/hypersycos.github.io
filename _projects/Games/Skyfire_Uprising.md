@@ -10,6 +10,7 @@ languages: [C++]
 skills: [Group Management, Collaboration Skills]
 description: "Save Earth from an alien invasion!"
 images: [{name: "Skyfire_Uprising", description: "Screenshot of gameplay"}]
+project_tags: {group: 6, team: 43, motivation: "Coursework"}
 ---
 
 ## Overview
@@ -63,8 +64,8 @@ I chose a dynamic enemy spawning system for the flexibility, robustness and repl
 
 Waypoints were implemented with another World Subsystem and a blueprint. The blueprint updates the distance text (e.g. 100m), and makes the waypoint fade out when the player is close, while the subsystem spawns and moves the waypoint instance when called.
 
-## Reflections
+<!-- ## Reflections
 
 ### What I Learned
 
-### What I'd Do Differently
+### What I'd Do Differently -->

@@ -7,6 +7,8 @@ technologies: []
 languages: [Java]
 skills: [Reverse Engineering]
 description: "A fully modular incremental backup engine, aimed at use for Minecraft servers."
+placeholder: true
+project_tags: {group: 1, motivation: "Self-Started"}
 ---
 
 ## Overview

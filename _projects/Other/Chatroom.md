@@ -9,6 +9,8 @@ languages: [C++]
 skills: [Multithreading, Networking]
 description: "Networked chatroom with a server-client architecture. Supports custom usernames, user colours and private channels."
 images: [{name: "Chatroom"}]
+placeholder: true
+project_tags: {group: 1, motivation: "Coursework"}
 ---
 
 ## Overview

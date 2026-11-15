@@ -13,7 +13,9 @@ images: [{name: "Kitchen", full: true, description: "The kitchen scene, denoised
         {name: "Glass of water", description: "The glass-of-water scene, denoised at 16spp"},
         {name: "Staircase", full: true, description: "The staircase scene, denoised at 16spp"}]
 slider-aspect: "16/9"
+project_tags: {group: 1, motivation: "Coursework"}
 use_mathjax: true
+toc_collapsible: 3
 staircaseDenoise:
   - name: "StaircaseDenoised1SPP"
     desc: "Staircase2 denoised output at 1spp"
@@ -40,9 +42,26 @@ img
 }
 </style>
 
-CPU-based path-tracer implementing Oren-Nayar; mirrors; glass with refraction; conductors and dielectrics with single-scattering GGX micro-facet; single-scattering layered BSDFs with homogenous participating media and Beer’s Law; tile-based multithreading; binned SAH BVH building; Intel Open Image Denoise; importance sampling weighted by P/d^2; multiple importance sampling; light tracing; instant radiosity.
-
 ## Overview
+
+This CPU-based ray-tracer implements:
+- Different BSDFs, including:
+  - Glass with Refraction
+  - Conductors and Dielectrics with a single-scattering GGX micro-facet model
+  - Single-scattering layered BSDFs with homogeneous participating media and Beer’s Law
+- Various performance optimisations:
+  - Tile-based multithreading
+  - Binned SAH BVH building
+  - Intel Open Image Denoise
+- Improved sampling methods:
+  - Importance sampling weighted by $$P/d^2$$
+  - Multiple Importance Sampling
+- Different light transport methods:
+  - Path tracing
+  - Light tracing
+  - Instant radiosity
+
+As a coursework assessment it utilised a [skeleton project](https://github.com/MSCGamesTom/RTBase/tree/5bc547e29ae843ba131224988530101f428de81f) which handled rendering to the screen, scene-loading and provided a starting structure.
 
 ### Images
 In order to save repo space and improve load times the embedded images are compressed .webp files unless otherwise mentioned. I have verified that the compressed images still convey the necessary details, even if they may not be 1:1 with the uncompressed versions. All figures can be full-screened by clicking on them (including the comparisons).
@@ -230,7 +249,7 @@ These functions are then wrapped by `tonemap()` in `Imaging.h`, which handles th
 
 Denoising is implemented via the Intel® Open Image Denoise library. When enabled rays also sample the albedo and normal of the hit material. Purely specular materials instead pass the ray along, using the fresnel blend of reflected and refracted (glass only) rays. This has a maximum depth of 5 to avoid infinite loops.
 
-### Alternate Light Transport
+<!-- ### Alternate Light Transport
 
 #### Light Tracing
 
@@ -240,4 +259,4 @@ Denoising is implemented via the Intel® Open Image Denoise library. When enable
 
 ### What I Learned
 
-### What I'd Do Differently
+### What I'd Do Differently -->
