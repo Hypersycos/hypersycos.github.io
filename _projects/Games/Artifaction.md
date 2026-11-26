@@ -17,6 +17,26 @@ project_tags: {group: 2, motivation: "Self-Started"}
 
 ## Technical Details
 
+### Interactable Objects
+
+#### Storage
+
+### Map Generation
+
+### Audio
+
+#### Vivox
+
+#### Steam Audio
+
+#### Walkie Talkie
+
+#### Sound Copier
+
+### SaveSystem
+
+#### UI
+
 ## Reflections
 
 ### What I Learned

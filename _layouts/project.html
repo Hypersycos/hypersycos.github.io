@@ -29,6 +29,8 @@ layout: page
             {% capture extra %}<i class="bi bi-github"></i>{% endcapture %}
         {% elsif "Itch.io,Nexus Mods" contains type %}
             {% capture extra %}<div class="{{type | slugify: 'latin'}}"></div>{% endcapture %}
+        {% else %}
+            {% assign extra = nil %}
         {% endif %}
         <a href="{{url}}">{% if extra %}{{extra}} {% endif %}{{text}}</a>
     {% endfor %}
