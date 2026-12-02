@@ -41,6 +41,7 @@ defaults:
 
 # Custom vars
 version:          2.1.0
+noindex: true
 
 github:
   repo:           https://github.com/poole/hyde
